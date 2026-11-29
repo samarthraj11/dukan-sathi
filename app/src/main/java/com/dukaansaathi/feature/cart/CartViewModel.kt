@@ -22,6 +22,11 @@ class CartViewModel(private val repository: DukaanRepository) : ViewModel(), Orb
         reduce { buildState() }
     }
 
+    fun clearCart() = intent {
+        repository.clearCart()
+        reduce { buildState() }
+    }
+
     fun placeOrder() = intent {
         repository.placeOrder()?.let { postSideEffect(CartSideEffect.OrderPlaced(it.id)) }
     }

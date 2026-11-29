@@ -46,7 +46,7 @@ class InMemoryDukaanRepository : DukaanRepository {
         if (qty.isEmpty) cart.remove(key) else cart[key] = qty
     }
 
-    private fun clearCart() = cart.keys.filter { it.startsWith("$distributorId/") }.forEach { cart.remove(it) }
+    override fun clearCart() = cart.keys.filter { it.startsWith("$distributorId/") }.forEach { cart.remove(it) }
 
     override fun fillCart(items: Map<String, Qty>) = items.forEach { (id, q) -> setQty(id, q) }
 

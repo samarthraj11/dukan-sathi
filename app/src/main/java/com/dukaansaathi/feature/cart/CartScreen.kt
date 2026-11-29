@@ -5,6 +5,7 @@ import com.dukaansaathi.core.model.*
 import com.dukaansaathi.domain.pricing.rupees
 import com.dukaansaathi.ui.theme.*
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -94,7 +95,19 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
             }
         } else {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                HorizontalDivider(Modifier.padding(top = 6.dp), color = Ds.Line)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    Box(
+                        Modifier
+                            .heightIn(min = 48.dp)
+                            .clickable(onClick = vm::clearCart)
+                            .semantics { contentDescription = "Clear cart" }
+                            .padding(horizontal = 4.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("Clear cart", color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
+                    }
+                }
+                HorizontalDivider(color = Ds.Line)
                 t.lines.forEach { line ->
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 12.dp),

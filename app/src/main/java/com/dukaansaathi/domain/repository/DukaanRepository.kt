@@ -28,6 +28,7 @@ interface DukaanRepository {
     fun setQty(productId: String, qty: Qty)
     fun fillCart(items: Map<String, Qty>)
     fun replaceCart(items: Map<String, Qty>)
+    fun clearCart()
     fun totals(): Totals
 
     // Orders from every distributor
