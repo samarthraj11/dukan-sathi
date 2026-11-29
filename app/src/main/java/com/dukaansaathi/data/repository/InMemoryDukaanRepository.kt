@@ -12,13 +12,13 @@ import com.dukaansaathi.data.local.dummyLastOrder
 import com.dukaansaathi.data.local.dummyPastOrders
 import com.dukaansaathi.data.local.dummyProducts
 import com.dukaansaathi.data.local.dummyUsualOrder
+import com.dukaansaathi.data.local.SessionStore
 import com.dukaansaathi.data.local.knownPhones
 import com.dukaansaathi.domain.pricing.priceItems
 import com.dukaansaathi.domain.repository.DukaanRepository
 
 /** All app data lives in memory and resets when the app process dies. */
-class InMemoryDukaanRepository : DukaanRepository {
-    private var phone = ""
+class InMemoryDukaanRepository(private val session: SessionStore) : DukaanRepository {
     private var distributorId = "vaishnavi"
 
     // Cart is kept per distributor: key is "distributorId/productId", value is peti and bundles.
@@ -27,9 +27,9 @@ class InMemoryDukaanRepository : DukaanRepository {
 
     override fun isKnownPhone(phone: String) = phone in knownPhones
     override fun checkPin(phone: String, pin: String) = pin == DEMO_PIN
-    override fun signIn(phone: String) { this.phone = phone }
-    override fun signOut() { phone = "" }
-    override fun phone() = phone
+    override fun signIn(phone: String) { session.phone = phone }
+    override fun signOut() { session.phone = "" }
+    override fun phone() = session.phone
 
     override fun distributors(): List<Distributor> = dummyDistributors
     override fun selectedDistributor(): Distributor = dummyDistributors.first { it.id == distributorId }
