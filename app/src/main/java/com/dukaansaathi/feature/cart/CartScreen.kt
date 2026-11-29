@@ -5,6 +5,7 @@ import com.dukaansaathi.core.model.*
 import com.dukaansaathi.domain.pricing.rupees
 import com.dukaansaathi.ui.theme.*
 import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -110,7 +111,11 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
                 HorizontalDivider(color = Ds.Line)
                 t.lines.forEach { line ->
                     Row(
-                        Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { editing = line.product }
+                            .semantics { contentDescription = "Change ${line.product.name}" }
+                            .padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -120,16 +125,7 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
                             Text("${line.qty.label()}, ${line.pcs} pcs", fontSize = 18.sp, color = Ds.Sub, lineHeight = 22.sp)
                             Text(rupees(line.total), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         }
-                        Box(
-                            Modifier
-                                .heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .border(2.dp, Ds.Primary, RoundedCornerShape(10.dp))
-                                .clickable { editing = line.product }
-                                .semantics { contentDescription = "Change ${line.product.name}" }
-                                .padding(horizontal = 18.dp),
-                            contentAlignment = Alignment.Center,
-                        ) { Text("Change", color = Ds.Primary, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(32.dp), tint = Ds.Sub)
                     }
                     HorizontalDivider(color = Ds.Line)
                 }
