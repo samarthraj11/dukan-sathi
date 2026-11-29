@@ -18,7 +18,7 @@ class HomeViewModel(private val repository: DukaanRepository) : ViewModel(), Orb
             distributors = repository.distributors(),
             activeOrder = repository.orders().firstOrNull { it.distributorId == distributor.id && it.status != OrderStatus.Delivered },
             lastOrder = priceItems(repository.lastOrder(), catalogue),
-            usual = repository.usualOrder().mapNotNull { (id, qty) -> catalogue.firstOrNull { it.id == id }?.let { it to qty } },
+            history = repository.orders().filter { it.distributorId == distributor.id },
         )
     }
 
@@ -34,8 +34,4 @@ class HomeViewModel(private val repository: DukaanRepository) : ViewModel(), Orb
         postSideEffect(HomeSideEffect.OpenCart)
     }
 
-    fun addAllUsual() = intent {
-        repository.fillCart(repository.usualOrder())
-        postSideEffect(HomeSideEffect.OpenCart)
-    }
 }

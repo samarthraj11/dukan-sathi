@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.defaultMinSize
@@ -59,7 +60,6 @@ fun HomeScreen(vm: HomeViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> 
     val distributor = state.distributor
     val active = state.activeOrder
     val last = state.lastOrder
-    val usual = state.usual
 
     Column(Modifier.fillMaxSize()) {
         // Header band: who I am, who I order from, and where my order is.
@@ -147,42 +147,36 @@ fun HomeScreen(vm: HomeViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> 
                 Icon(Icons.Rounded.Repeat, null, Modifier.size(34.dp), tint = Color.White)
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Monday usual", fontFamily = Yatra, fontSize = 26.sp)
-                    OutlineButton(
-                        "Add all",
-                        onClick = vm::addAllUsual,
-                        modifier = Modifier.width(104.dp),
-                        height = 46.dp,
-                        fontSize = 19.sp,
-                    )
+            Column {
+                Text("Order history", fontFamily = Yatra, fontSize = 26.sp, modifier = Modifier.padding(bottom = 4.dp))
+                if (state.history.isEmpty()) {
+                    Text("No orders yet.", Modifier.padding(vertical = 12.dp), fontSize = 20.sp, color = Ds.Sub)
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // Always three slots, so one or two items keep the same tile width.
-                    repeat(3) { slot ->
-                        val item = usual.getOrNull(slot)
-                        if (item == null) {
-                            Spacer(Modifier.weight(1f))
-                        } else {
-                            val (product, qty) = item
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Box {
-                                    ProductArt(product.art, Modifier.fillMaxWidth())
-                                    Box(
-                                        Modifier
-                                            .align(Alignment.TopEnd)
-                                            .offset(x = 6.dp, y = (-8).dp)
-                                            .heightIn(min = 34.dp)
-                                            .widthMin34()
-                                            .border(3.dp, Color.White, RoundedCornerShape(17.dp))
-                                            .clip(RoundedCornerShape(17.dp))
-                                            .background(Ds.Primary),
-                                        contentAlignment = Alignment.Center,
-                                    ) { Text("${product.pcs(qty)}", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold) }
-                                }
-                                Text(product.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp)
+                state.history.forEachIndexed { index, o ->
+                    if (index > 0) HorizontalDivider(color = Ds.Line)
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(o.number, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
+                            Text(if (o.date == "Today") "today" else o.date, fontSize = 17.sp, color = Ds.Sub)
+                        }
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(rupees(o.amount), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                            val (fill, ink) = when (o.status) {
+                                OrderStatus.Placed -> Ds.GoldTint to Ds.Ink
+                                OrderStatus.OnTheWay -> Ds.GreenTint to Ds.GreenText
+                                OrderStatus.Delivered -> Ds.Soft to Ds.Sub
                             }
+                            Text(
+                                o.status.label,
+                                Modifier.clip(RoundedCornerShape(6.dp)).background(fill).padding(horizontal = 10.dp),
+                                color = ink,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
                         }
                     }
                 }
@@ -199,5 +193,3 @@ fun HomeScreen(vm: HomeViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> 
         })
     }
 }
-
-private fun Modifier.widthMin34(): Modifier = this.then(Modifier.defaultMinSize(minWidth = 34.dp))
