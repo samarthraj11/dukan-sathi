@@ -22,7 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dukaansaathi.core.model.BUNDLES_PER_PETI
 import com.dukaansaathi.core.model.PCS_PER_BUNDLE
+import com.dukaansaathi.core.model.PCS_PER_PETI
 import com.dukaansaathi.core.model.Product
 import com.dukaansaathi.core.model.Qty
 import com.dukaansaathi.domain.pricing.rupees
@@ -60,7 +62,7 @@ fun QuantitySheet(product: Product, qty: Qty, onChange: (Qty) -> Unit, onDismiss
 
             UnitRow(
                 title = "Peti",
-                note = "${product.bundlesPerPeti} bundles, ${product.pktsPerPeti} pcs",
+                note = "$BUNDLES_PER_PETI bundles, $PCS_PER_PETI pcs",
                 price = rupees(product.petiPrice),
                 count = qty.peti,
                 product = product,

@@ -35,7 +35,7 @@ private val creamStrawberry = c(0xF3A3B4)
 
 // Prices are placeholders (a bundle is 12 packets) until the distributor shares the real rate list.
 val dummyProducts = listOf(
-    // Vaishnavi Entp: the 13 items in stock. A peti is 144 packets except the two cakes (60).
+    // Vaishnavi Entp: the 13 items in stock. A peti is 144 packets for every item.
     Product("marie70", "vaishnavi", "Dream Marie", "70 g", 120, Stock.In, art = Art(c(0xE7C46A), Ds.Stamp, Motif.Round)),
     Product("marie35", "vaishnavi", "Dream Marie", "35 g", 60, Stock.In, offer = "10+1 free", art = Art(c(0xF0D78F), Ds.Stamp, Motif.Round)),
     Product("crackers", "vaishnavi", "Hamara Crackers", "33 g", 60, Stock.In, art = Art(c(0x8FC7C9), Ds.Ink, Motif.Square)),
@@ -47,8 +47,8 @@ val dummyProducts = listOf(
     Product("mango", "vaishnavi", "Mango Cream", "31 g", 60, Stock.In, art = Art(c(0xF3C14B), Ds.Ink, Motif.Sandwich, creamMango)),
     Product("strawberry", "vaishnavi", "Strawberry Cream", "29 g", 60, Stock.In, art = Art(c(0xE8899B), Ds.Ink, Motif.Sandwich, creamStrawberry)),
     Product("bnw", "vaishnavi", "Black & White", "31 g", 60, Stock.In, art = Art(c(0x707078), Color.White, Motif.TwoTone, c(0x5B4636))),
-    Product("chococake", "vaishnavi", "Choco Cake", "30 g", 120, Stock.In, pktsPerPeti = 60, art = Art(c(0x8A6A5C), Ds.Gold, Motif.Cake, c(0x5E4234))),
-    Product("fruitcake", "vaishnavi", "Fruit Cake", "32 g", 120, Stock.Low, left = 3, pktsPerPeti = 60, art = Art(c(0xA58BD0), Ds.Gold, Motif.Cake, c(0xF6E9D2))),
+    Product("chococake", "vaishnavi", "Choco Cake", "30 g", 120, Stock.In, art = Art(c(0x8A6A5C), Ds.Gold, Motif.Cake, c(0x5E4234))),
+    Product("fruitcake", "vaishnavi", "Fruit Cake", "32 g", 120, Stock.Low, left = 3, art = Art(c(0xA58BD0), Ds.Gold, Motif.Cake, c(0xF6E9D2))),
 
     Product("digestive", "verma", "Digestive Wheat", "40 g", 156, Stock.In, art = Art(c(0xD8B27A), Ds.Teal, Motif.Round)),
     Product("vcrackers", "verma", "Salted Crackers", "33 g", 108, Stock.In, art = Art(c(0x8FC7C9), Ds.Ink, Motif.Square)),

@@ -31,12 +31,10 @@ data class Product(
     val stock: Stock,
     val left: Int? = null,
     val offer: String? = null,
-    val pktsPerPeti: Int = 144, // most petis are 12 bundles; some are smaller
     val art: Art,
 ) {
-    val bundlesPerPeti: Int get() = pktsPerPeti / PCS_PER_BUNDLE
-    val petiPrice: Int get() = bundlePrice * bundlesPerPeti
-    fun bundles(qty: Qty): Int = qty.peti * bundlesPerPeti + qty.bundle
+    val petiPrice: Int get() = bundlePrice * BUNDLES_PER_PETI
+    fun bundles(qty: Qty): Int = qty.peti * BUNDLES_PER_PETI + qty.bundle
     fun pcs(qty: Qty): Int = bundles(qty) * PCS_PER_BUNDLE
 }
 
@@ -69,5 +67,7 @@ data class Line(val product: Product, val qty: Qty, val total: Int, val pcs: Int
 data class Totals(val lines: List<Line>, val subtotal: Int, val gst: Int, val total: Int, val pcs: Int)
 
 const val PCS_PER_BUNDLE = 12
+const val BUNDLES_PER_PETI = 12
+const val PCS_PER_PETI = BUNDLES_PER_PETI * PCS_PER_BUNDLE // 144
 const val GST_RATE = 0.18
 const val OFFER_THRESHOLD = 6000
