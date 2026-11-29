@@ -150,7 +150,7 @@ fun DukaanApp() {
             }
             entry<PlacedRoute> { route ->
                 val vm = viewModel(key = "placed-${route.orderId}") { OrderPlacedViewModel(route.orderId, repository) }
-                OrderPlacedScreen(vm, onDone = { reset(HomeRoute) }, onEdit = { openTab(Tab.Orders) })
+                OrderPlacedScreen(vm, onDone = { reset(HomeRoute) })
             }
             entry<AddDistributorRoute> {
                 val vm = viewModel { AddDistributorViewModel() }

@@ -37,6 +37,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
@@ -48,7 +52,7 @@ private enum class StepState { Done, Now, Todo }
 private data class Step(val name: String, val note: String, val state: StepState)
 
 @Composable
-fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit, onEdit: () -> Unit) {
+fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
     val state by vm.collectAsState()
     val order = state.order ?: return
     val distributor = state.distributor ?: return
@@ -62,10 +66,10 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit, onEdit: () -
     )
 
     Column(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxWidth().background(Ds.Green)) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(Ds.Green)
                 .statusBarsPadding()
                 .padding(start = 24.dp, end = 24.dp, top = 44.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -81,6 +85,18 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit, onEdit: () -
                 }
                 Text(rupees(order.amount), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             }
+        }
+        Box(
+            Modifier
+                .align(Alignment.TopEnd)
+                .statusBarsPadding()
+                .padding(top = 8.dp, end = 12.dp)
+                .size(48.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onDone)
+                .semantics { contentDescription = "Close" },
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Rounded.Close, null, Modifier.size(30.dp), tint = Color.White) }
         }
 
         Column(Modifier.weight(1f).padding(start = 24.dp, end = 24.dp, top = 22.dp)) {
@@ -127,7 +143,7 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit, onEdit: () -
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             PrimaryButton("Done", onDone)
-            OutlineButton("Edit order", onEdit)
+            OutlineButton("Go to home", onDone)
         }
     }
 }
