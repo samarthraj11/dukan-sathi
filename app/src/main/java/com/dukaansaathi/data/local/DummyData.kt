@@ -35,8 +35,8 @@ private val creamStrawberry = c(0xF3A3B4)
 
 // Prices are placeholders (a bundle is 12 packets) until the distributor shares the real rate list.
 val dummyProducts = listOf(
-    // Vaishnavi Entp: the 13 items in stock. Packets per peti follow the distributor's list.
-    Product("marie70", "vaishnavi", "Dream Marie", "70 g", 120, Stock.In, pktsPerPeti = 48, art = Art(c(0xE7C46A), Ds.Stamp, Motif.Round)),
+    // Vaishnavi Entp: the 13 items in stock. A peti is 144 packets except the two cakes (60).
+    Product("marie70", "vaishnavi", "Dream Marie", "70 g", 120, Stock.In, art = Art(c(0xE7C46A), Ds.Stamp, Motif.Round)),
     Product("marie35", "vaishnavi", "Dream Marie", "35 g", 60, Stock.In, offer = "10+1 free", art = Art(c(0xF0D78F), Ds.Stamp, Motif.Round)),
     Product("crackers", "vaishnavi", "Hamara Crackers", "33 g", 60, Stock.In, art = Art(c(0x8FC7C9), Ds.Ink, Motif.Square)),
     Product("butter", "vaishnavi", "Butter Gold Plus", "31 g", 60, Stock.In, art = Art(c(0xE9A653), Ds.Ink, Motif.Butter, c(0xF6DA7B))),
