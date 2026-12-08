@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.sp
 
 /** Placeholder until ledger, payments and returns are designed. */
 @Composable
-fun AccountScreen(vm: AccountViewModel, onTab: (Tab) -> Unit, onLogout: () -> Unit) {
+fun AccountScreen(vm: AccountViewModel, onLogout: () -> Unit) {
     val state by vm.collectAsState()
     vm.collectSideEffect { if (it is AccountSideEffect.LoggedOut) onLogout() }
     Column(Modifier.fillMaxSize()) {
@@ -72,7 +72,5 @@ fun AccountScreen(vm: AccountViewModel, onTab: (Tab) -> Unit, onLogout: () -> Un
             Spacer(Modifier.weight(1f))
             OutlineButton("Log out", vm::logOut)
         }
-
-        BottomNav(Tab.Account, onTab)
     }
 }

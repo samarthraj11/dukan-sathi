@@ -1,5 +1,9 @@
 package com.dukaansaathi.app.navigation
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import com.dukaansaathi.core.designsystem.BottomNav
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -109,58 +113,63 @@ fun DukaanApp() {
 
     LaunchedEffect(Unit) { repository.sessionExpired.collect { reset(LoginRoute) } }
 
-    NavDisplay(
-        backStack = backStack,
-        onBack = ::back,
-        // Switching bottom tabs slides toward the side the tab sits on; everything else fades.
-        transitionSpec = { if (tabDirection[0] != 0) tabSlide(tabDirection[0]) else fade() },
-        popTransitionSpec = { if (tabDirection[0] != 0) tabSlide(tabDirection[0]) else fade() },
-        predictivePopTransitionSpec = { if (tabDirection[0] != 0) tabSlide(tabDirection[0]) else fade() },
-        entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
-        entryProvider = entryProvider {
-            entry<LoginRoute> {
-                val vm = viewModel { PhoneViewModel(repository) }
-                PhoneScreen(vm) { phone, returning, name -> open(PinRoute(phone, returning, name)) }
-            }
-            entry<PinRoute> { route ->
-                val vm = viewModel(key = "pin-${route.phone}-${route.returning}-${route.name}") { PinViewModel(route.phone, route.returning, route.name, repository) }
-                PinScreen(vm, onBack = ::back, onSignedIn = { reset(HomeRoute) })
-            }
-            entry<HomeRoute> {
-                val vm = viewModel { HomeViewModel(repository) }
-                HomeScreen(vm, onTab = ::openTab, onAddDistributor = { open(AddDistributorRoute) }, onOpenCart = { open(CartRoute) })
-            }
-            entry<CatalogueRoute> {
-                val vm = viewModel { CatalogueViewModel(repository) }
-                CatalogueScreen(vm, onTab = ::openTab, onAddDistributor = { open(AddDistributorRoute) }, onOpenCart = { open(CartRoute) })
-            }
-            entry<OrdersRoute> {
-                val vm = viewModel { OrdersViewModel(repository) }
-                OrdersScreen(vm, onTab = ::openTab)
-            }
-            entry<AccountRoute> {
-                val vm = viewModel { AccountViewModel(repository) }
-                AccountScreen(vm, onTab = ::openTab, onLogout = { reset(LoginRoute) })
-            }
-            entry<CartRoute> {
-                val vm = viewModel { CartViewModel(repository) }
-                CartScreen(
-                    vm,
-                    onBack = ::back,
-                    onOpenCatalogue = { openTab(Tab.Catalogue) },
-                    onPlaced = { id -> backStack.removeAt(backStack.lastIndex); open(PlacedRoute(id)) },
-                )
-            }
-            entry<PlacedRoute> { route ->
-                val vm = viewModel(key = "placed-${route.orderId}") { OrderPlacedViewModel(route.orderId, repository) }
-                OrderPlacedScreen(vm, onDone = { reset(HomeRoute) })
-            }
-            entry<AddDistributorRoute> {
-                val vm = viewModel { AddDistributorViewModel(repository) }
-                AddDistributorScreen(vm, onBack = ::back)
-            }
-        },
-    )
+    // The bar sits outside the screens, so it stays put while they slide.
+    Column(Modifier.fillMaxSize()) {
+        NavDisplay(
+            modifier = Modifier.weight(1f),
+            backStack = backStack,
+            onBack = ::back,
+            // Switching bottom tabs slides toward the side the tab sits on; everything else fades.
+            transitionSpec = { if (tabDirection[0] != 0) tabSlide(tabDirection[0]) else fade() },
+            popTransitionSpec = { if (tabDirection[0] != 0) tabSlide(tabDirection[0]) else fade() },
+            predictivePopTransitionSpec = { if (tabDirection[0] != 0) tabSlide(tabDirection[0]) else fade() },
+            entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+            entryProvider = entryProvider {
+                entry<LoginRoute> {
+                    val vm = viewModel { PhoneViewModel(repository) }
+                    PhoneScreen(vm) { phone, returning, name -> open(PinRoute(phone, returning, name)) }
+                }
+                entry<PinRoute> { route ->
+                    val vm = viewModel(key = "pin-${route.phone}-${route.returning}-${route.name}") { PinViewModel(route.phone, route.returning, route.name, repository) }
+                    PinScreen(vm, onBack = ::back, onSignedIn = { reset(HomeRoute) })
+                }
+                entry<HomeRoute> {
+                    val vm = viewModel { HomeViewModel(repository) }
+                    HomeScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onOpenCart = { open(CartRoute) })
+                }
+                entry<CatalogueRoute> {
+                    val vm = viewModel { CatalogueViewModel(repository) }
+                    CatalogueScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onOpenCart = { open(CartRoute) })
+                }
+                entry<OrdersRoute> {
+                    val vm = viewModel { OrdersViewModel(repository) }
+                    OrdersScreen(vm)
+                }
+                entry<AccountRoute> {
+                    val vm = viewModel { AccountViewModel(repository) }
+                    AccountScreen(vm, onLogout = { reset(LoginRoute) })
+                }
+                entry<CartRoute> {
+                    val vm = viewModel { CartViewModel(repository) }
+                    CartScreen(
+                        vm,
+                        onBack = ::back,
+                        onOpenCatalogue = { openTab(Tab.Catalogue) },
+                        onPlaced = { id -> backStack.removeAt(backStack.lastIndex); open(PlacedRoute(id)) },
+                    )
+                }
+                entry<PlacedRoute> { route ->
+                    val vm = viewModel(key = "placed-${route.orderId}") { OrderPlacedViewModel(route.orderId, repository) }
+                    OrderPlacedScreen(vm, onDone = { reset(HomeRoute) })
+                }
+                entry<AddDistributorRoute> {
+                    val vm = viewModel { AddDistributorViewModel(repository) }
+                    AddDistributorScreen(vm, onBack = ::back)
+                }
+            },
+        )
+        backStack.lastOrNull()?.let(::tabIndexOf)?.let { BottomNav(Tab.entries[it], ::openTab) }
+    }
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

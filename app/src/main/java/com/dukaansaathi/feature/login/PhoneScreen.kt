@@ -119,7 +119,7 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String) -> Uni
             if (state.error.isNotEmpty()) {
                 Text(state.error, Modifier.padding(bottom = 10.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
             }
-            PrimaryButton(if (state.busy) "Please wait" else "Continue", vm::continueToPin, enabled = ready, height = 68.dp, fontSize = 25.sp)
+            PrimaryButton("Continue", vm::continueToPin, enabled = ready, height = 68.dp, fontSize = 25.sp, loading = state.busy)
             // Left out while typing to give the number field more room.
             if (!keyboardOpen) {
                 Text("Distributor? Use the number registered with us.", Modifier.padding(top = 14.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)

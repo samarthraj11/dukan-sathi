@@ -144,9 +144,9 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
                 Text(state.error, Modifier.padding(bottom = 8.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
             }
             PrimaryButton(
-                if (state.placing) "Placing order" else "Place order",
+                "Place order",
                 onClick = vm::placeOrder,
-                enabled = !state.placing,
+                loading = state.placing,
                 height = 70.dp,
                 fontSize = 26.sp,
             )

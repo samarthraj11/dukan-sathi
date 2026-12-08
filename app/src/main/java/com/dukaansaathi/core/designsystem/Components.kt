@@ -1,5 +1,6 @@
 package com.dukaansaathi.core.designsystem
 
+import androidx.compose.material3.CircularProgressIndicator
 import com.dukaansaathi.ui.theme.Ds
 import com.dukaansaathi.ui.theme.Mukta
 import com.dukaansaathi.ui.theme.Yatra
@@ -173,19 +174,31 @@ fun PrimaryButton(
     enabled: Boolean = true,
     height: Dp = 64.dp,
     fontSize: TextUnit = 24.sp,
+    loading: Boolean = false,
 ) {
     Button(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().height(height),
-        enabled = enabled,
+        enabled = enabled && !loading,
         shape = RoundedCornerShape(10.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Ds.Primary,
             contentColor = Color.White,
-            disabledContainerColor = Ds.Primary.copy(alpha = 0.4f),
+            // Full colour while working, faded only when there is nothing to do yet.
+            disabledContainerColor = if (loading) Ds.Primary else Ds.Primary.copy(alpha = 0.4f),
             disabledContentColor = Color.White,
         ),
-    ) { Text(text, fontSize = fontSize, fontWeight = FontWeight.Bold) }
+    ) {
+        if (loading) {
+            CircularProgressIndicator(
+                Modifier.size(30.dp).semantics { contentDescription = "Please wait" },
+                color = Color.White,
+                strokeWidth = 3.dp,
+            )
+        } else {
+            Text(text, fontSize = fontSize, fontWeight = FontWeight.Bold)
+        }
+    }
 }
 
 @Composable

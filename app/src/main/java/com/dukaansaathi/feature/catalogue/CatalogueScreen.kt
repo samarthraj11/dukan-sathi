@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun CatalogueScreen(vm: CatalogueViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> Unit, onOpenCart: () -> Unit) {
+fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpenCart: () -> Unit) {
     val state by vm.collectAsState()
     LaunchedEffect(Unit) { vm.refresh() }
     var sheetOpen by remember { mutableStateOf(false) }
@@ -66,7 +66,6 @@ fun CatalogueScreen(vm: CatalogueViewModel, onTab: (Tab) -> Unit, onAddDistribut
     if (distributor == null) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             NoDistributor(state.loading, state.distributors.isNotEmpty(), state.error, vm::refresh, onAddDistributor, Modifier.weight(1f))
-            BottomNav(Tab.Catalogue, onTab)
         }
         return
     }
@@ -224,8 +223,6 @@ fun CatalogueScreen(vm: CatalogueViewModel, onTab: (Tab) -> Unit, onAddDistribut
                 }
             }
         }
-
-        BottomNav(Tab.Catalogue, onTab)
     }
 
     editing?.let { p ->

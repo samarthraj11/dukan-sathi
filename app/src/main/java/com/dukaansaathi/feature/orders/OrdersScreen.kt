@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.sp
 
 /** Orders from every distributor in one list, each tagged with who and how many pieces. */
 @Composable
-fun OrdersScreen(vm: OrdersViewModel, onTab: (Tab) -> Unit) {
+fun OrdersScreen(vm: OrdersViewModel) {
     val state by vm.collectAsState()
     LaunchedEffect(Unit) { vm.refresh() }
     val filter = state.filter
@@ -142,7 +142,5 @@ fun OrdersScreen(vm: OrdersViewModel, onTab: (Tab) -> Unit) {
                 HorizontalDivider(color = Ds.Line)
             }
         }
-
-        BottomNav(Tab.Orders, onTab)
     }
 }

@@ -202,9 +202,10 @@ private fun PinSheet(d: FoundDistributor, state: AddDistributorState, vm: AddDis
                 Text(state.pinError, color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
             }
             PrimaryButton(
-                if (state.joining) "Please wait" else "Add distributor",
+                "Add distributor",
                 onClick = vm::join,
-                enabled = state.pin.length == PIN_LENGTH && !state.joining,
+                enabled = state.pin.length == PIN_LENGTH,
+                loading = state.joining,
                 height = 62.dp,
             )
             Keypad(vm::onKey)

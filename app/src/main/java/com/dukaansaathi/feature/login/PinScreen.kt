@@ -106,9 +106,10 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onSignedIn: () -> Unit) {
         Spacer(Modifier.weight(1f))
 
         PrimaryButton(
-            if (state.busy) "Please wait" else if (returning) "Login" else "Set PIN and continue",
+            if (returning) "Login" else "Set PIN and continue",
             onClick = vm::submit,
-            enabled = pin.length == PIN_LENGTH && !state.busy,
+            enabled = pin.length == PIN_LENGTH,
+            loading = state.busy,
             height = 62.dp,
         )
         Spacer(Modifier.size(14.dp))

@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun HomeScreen(vm: HomeViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> Unit, onOpenCart: () -> Unit) {
+fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -> Unit) {
     val state by vm.collectAsState()
     LaunchedEffect(Unit) { vm.refresh() }
     vm.collectSideEffect { if (it is HomeSideEffect.OpenCart) onOpenCart() }
@@ -61,7 +61,6 @@ fun HomeScreen(vm: HomeViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> 
     if (distributor == null) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             NoDistributor(state.loading, state.distributors.isNotEmpty(), state.error, vm::refresh, onAddDistributor, Modifier.weight(1f))
-            BottomNav(Tab.Home, onTab)
         }
         return
     }
@@ -185,8 +184,6 @@ fun HomeScreen(vm: HomeViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> 
                 }
             }
         }
-
-        BottomNav(Tab.Home, onTab)
     }
 
     if (sheetOpen) {
