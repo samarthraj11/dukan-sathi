@@ -1,9 +1,19 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
 }
+
+// Backend address. Override with apiUrl=... (debug) or releaseApiUrl=... in local.properties.
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+}
+// Debug reaches the server on your computer through `adb reverse tcp:8080 tcp:8080`.
+val debugApiUrl = localProperties.getProperty("apiUrl", "http://localhost:8080")
+// Placeholder until the backend is hosted.
+val releaseApiUrl = localProperties.getProperty("releaseApiUrl", "https://api.invalid")
 
 android {
     namespace = "com.dukaansaathi"
@@ -17,8 +27,18 @@ android {
         versionName = "0.1"
     }
 
+    buildTypes {
+        debug {
+            buildConfigField("String", "API_URL", "\"$debugApiUrl\"")
+        }
+        release {
+            buildConfigField("String", "API_URL", "\"$releaseApiUrl\"")
+        }
+    }
+
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {
