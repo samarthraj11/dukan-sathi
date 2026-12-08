@@ -14,7 +14,7 @@ class PhoneViewModel(private val repository: DukaanRepository) : ViewModel(), Or
         reduce { state.copy(phone = phone, isNew = state.isNew && phone == state.phone, error = "") }
     }
 
-    fun setName(name: String) = intent { reduce { state.copy(name = name.take(MAX_NAME_LENGTH)) } }
+    fun setName(name: String) = intent { reduce { state.copy(name = name) } }
 
     /** A number with a PIN goes straight on. A new one is first offered the optional name. */
     fun continueToPin() = intent {
@@ -32,9 +32,5 @@ class PhoneViewModel(private val repository: DukaanRepository) : ViewModel(), Or
         } catch (e: ApiError) {
             reduce { state.copy(busy = false, error = e.message) }
         }
-    }
-
-    private companion object {
-        const val MAX_NAME_LENGTH = 80 // the server's limit
     }
 }
