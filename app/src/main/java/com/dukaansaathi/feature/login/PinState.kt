@@ -5,4 +5,5 @@ data class PinState(
     val returning: Boolean,
     val pin: String = "",
     val error: String = "",
+    val busy: Boolean = false,
 )

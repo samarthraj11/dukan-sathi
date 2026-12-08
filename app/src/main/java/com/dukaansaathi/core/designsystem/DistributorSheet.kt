@@ -69,7 +69,7 @@ fun DistributorSheet(
 
             distributors.forEach { d ->
                 val selected = d.id == selectedId
-                val pending = d.status == DistributorStatus.Pending
+                val pending = d.status != DistributorStatus.Active
                 val shape = RoundedCornerShape(14.dp)
                 Row(
                     Modifier

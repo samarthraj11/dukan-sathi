@@ -1,11 +1,11 @@
 package com.dukaansaathi.feature.cart
 
-import com.dukaansaathi.core.model.*
+import com.dukaansaathi.core.model.Distributor
+import com.dukaansaathi.core.model.Totals
 
 data class CartState(
-    val distributor: Distributor,
+    val distributor: Distributor?,
     val totals: Totals,
-    val hasOffer: Boolean,
-) {
-    val toGo: Int get() = OFFER_THRESHOLD - totals.subtotal
-}
+    val placing: Boolean = false,
+    val error: String = "",
+)

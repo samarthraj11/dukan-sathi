@@ -71,9 +71,12 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
         PrimaryButton(
             if (sent) "Request sent" else "Send request",
             onClick = vm::send,
-            enabled = number.length == 10 && !sent,
+            enabled = state.canSend,
             height = 68.dp,
         )
+        if (state.error.isNotEmpty()) {
+            Text(state.error, Modifier.padding(top = 10.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
+        }
 
         Row(
             Modifier.fillMaxWidth().padding(vertical = 26.dp),

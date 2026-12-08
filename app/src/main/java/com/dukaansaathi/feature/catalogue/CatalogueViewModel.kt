@@ -2,15 +2,17 @@ package com.dukaansaathi.feature.catalogue
 
 import androidx.lifecycle.ViewModel
 import com.dukaansaathi.core.model.Qty
+import com.dukaansaathi.domain.repository.ApiError
 import com.dukaansaathi.domain.repository.DukaanRepository
+import org.orbitmvi.orbit.syntax.Syntax
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 class CatalogueViewModel(private val repository: DukaanRepository) : ViewModel(), OrbitContainerHost<CatalogueState, CatalogueState, Nothing> {
-    override val container = orbitContainer<CatalogueState, Nothing>(buildState(CatalogueState(repository.selectedDistributor(), repository.distributors(), totals = repository.totals())))
+    override val container = orbitContainer<CatalogueState, Nothing>(buildState(CatalogueState(repository.selectedDistributor(), repository.distributors(), totals = repository.totals(), loading = repository.selectedDistributor() == null)))
 
     private fun buildState(base: CatalogueState): CatalogueState {
-        val usualIds = repository.usualOrder().keys
+        val usualIds = repository.lastOrder().keys
         val all = repository.products()
         val items = all
             .filter {
@@ -30,7 +32,7 @@ class CatalogueViewModel(private val repository: DukaanRepository) : ViewModel()
         )
     }
 
-    fun refresh() = intent { reduce { buildState(state) } }
+    fun refresh() = intent { load { repository.sync() } }
     fun setQuery(query: String) = intent { reduce { buildState(state.copy(query = query)) } }
     fun setFilter(filter: CatalogueFilter) = intent { reduce { buildState(state.copy(filter = filter)) } }
 
@@ -39,8 +41,15 @@ class CatalogueViewModel(private val repository: DukaanRepository) : ViewModel()
         reduce { buildState(state) }
     }
 
-    fun selectDistributor(id: String) = intent {
-        repository.selectDistributor(id)
-        reduce { buildState(state) }
+    fun selectDistributor(id: String) = intent { load { repository.selectDistributor(id) } }
+
+    private suspend fun Syntax<CatalogueState, Nothing>.load(fetch: suspend () -> Unit) {
+        reduce { buildState(state.copy(loading = true, error = "")) }
+        try {
+            fetch()
+            reduce { buildState(state.copy(loading = false)) }
+        } catch (e: ApiError) {
+            reduce { buildState(state.copy(loading = false, error = e.message)) }
+        }
     }
 }

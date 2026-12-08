@@ -63,6 +63,13 @@ fun CatalogueScreen(vm: CatalogueViewModel, onTab: (Tab) -> Unit, onAddDistribut
     var editing by remember { mutableStateOf<Product?>(null) }
 
     val distributor = state.distributor
+    if (distributor == null) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            NoDistributor(state.loading, state.distributors.isNotEmpty(), state.error, vm::refresh, onAddDistributor, Modifier.weight(1f))
+            BottomNav(Tab.Catalogue, onTab)
+        }
+        return
+    }
     val query = state.query
     val filter = state.filter
     val items = state.items
@@ -120,10 +127,11 @@ fun CatalogueScreen(vm: CatalogueViewModel, onTab: (Tab) -> Unit, onAddDistribut
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 96.dp),
             ) {
+                if (state.error.isNotEmpty()) item { ErrorBar(state.error, vm::refresh, Modifier.padding(top = 10.dp)) }
                 items(items, key = { it.id }) { p ->
                     val qty = state.quantities[p.id] ?: Qty()
                     Row(
-                        Modifier.fillMaxWidth().clickable { editing = p }.padding(vertical = 12.dp),
+                        Modifier.fillMaxWidth().clickable(enabled = p.stock != Stock.Out) { editing = p }.padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -147,7 +155,7 @@ fun CatalogueScreen(vm: CatalogueViewModel, onTab: (Tab) -> Unit, onAddDistribut
                                     Stock.In -> Box(Modifier.size(10.dp).clip(CircleShape).background(Ds.Green))
                                     Stock.Low -> {
                                         Box(Modifier.size(10.dp).clip(CircleShape).background(Ds.Amber))
-                                        Text("${p.left} bundles left", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ds.AmberText)
+                                        Text(p.left?.let { "$it bundles left" } ?: "Few left", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ds.AmberText)
                                     }
                                     Stock.Out -> Text("Out of stock", fontSize = 17.sp, color = Ds.Sub)
                                 }
@@ -161,7 +169,9 @@ fun CatalogueScreen(vm: CatalogueViewModel, onTab: (Tab) -> Unit, onAddDistribut
                                 }
                             }
                         }
-                        if (qty.isEmpty) {
+                        if (p.stock == Stock.Out) {
+                            // Nothing to add.
+                        } else if (qty.isEmpty) {
                             Box(
                                 Modifier
                                     .heightIn(min = 48.dp)
@@ -187,7 +197,7 @@ fun CatalogueScreen(vm: CatalogueViewModel, onTab: (Tab) -> Unit, onAddDistribut
                     HorizontalDivider(color = Ds.Line)
                 }
                 if (items.isEmpty()) {
-                    item { Text("Nothing found. Try another search.", Modifier.padding(vertical = 24.dp), fontSize = 20.sp, color = Ds.Sub) }
+                    item { Text(if (state.loading) "Loading" else "Nothing found. Try another search.", Modifier.padding(vertical = 24.dp), fontSize = 20.sp, color = Ds.Sub) }
                 }
             }
 

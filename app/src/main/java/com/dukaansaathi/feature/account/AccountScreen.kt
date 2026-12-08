@@ -46,10 +46,10 @@ fun AccountScreen(vm: AccountViewModel, onTab: (Tab) -> Unit, onLogout: () -> Un
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Box(Modifier.size(60.dp).clip(CircleShape).background(Ds.Ink), contentAlignment = Alignment.Center) {
-                Text("G", color = Ds.Gold, fontFamily = Yatra, fontSize = 30.sp)
+                Text(state.shopName.take(1).uppercase(), color = Ds.Gold, fontFamily = Yatra, fontSize = 30.sp)
             }
             Column {
-                Text("Gupta General Store", fontFamily = Yatra, fontSize = 26.sp, lineHeight = 30.sp)
+                Text(state.shopName, fontFamily = Yatra, fontSize = 26.sp, lineHeight = 30.sp)
                 Text("+91 ${state.phone.take(5)} ${state.phone.drop(5)}", fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
             }
         }

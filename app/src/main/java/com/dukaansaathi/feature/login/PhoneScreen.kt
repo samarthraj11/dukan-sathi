@@ -50,9 +50,9 @@ import androidx.compose.ui.unit.sp
 private enum class Lang { English, Hindi }
 
 @Composable
-fun PhoneScreen(vm: PhoneViewModel, onContinue: (String) -> Unit) {
+fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean) -> Unit) {
     val state by vm.collectAsState()
-    vm.collectSideEffect { if (it is PhoneSideEffect.OpenPin) onContinue(it.phone) }
+    vm.collectSideEffect { if (it is PhoneSideEffect.OpenPin) onContinue(it.phone, it.returning) }
     var lang by remember { mutableStateOf(Lang.English) }
     val ready = state.ready
 
@@ -101,7 +101,10 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String) -> Unit) {
         }
 
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 32.dp)) {
-            PrimaryButton("Continue", vm::continueToPin, enabled = ready, height = 68.dp, fontSize = 25.sp)
+            if (state.error.isNotEmpty()) {
+                Text(state.error, Modifier.padding(bottom = 10.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
+            }
+            PrimaryButton(if (state.busy) "Please wait" else "Continue", vm::continueToPin, enabled = ready, height = 68.dp, fontSize = 25.sp)
             Text("Distributor? Use the number registered with us.", Modifier.padding(top = 14.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)
         }
     }

@@ -12,6 +12,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -50,7 +51,7 @@ private fun tabSlide(direction: Int): ContentTransform =
     slideInHorizontally(tween(NAV_ANIMATION_MS)) { it * direction } togetherWith slideOutHorizontally(tween(NAV_ANIMATION_MS)) { -it * direction }
 
 private data object LoginRoute
-private data class PinRoute(val phone: String)
+private data class PinRoute(val phone: String, val returning: Boolean)
 private data object HomeRoute
 private data object CatalogueRoute
 private data object OrdersRoute
@@ -106,6 +107,8 @@ fun DukaanApp() {
         }
     }
 
+    LaunchedEffect(Unit) { repository.sessionExpired.collect { reset(LoginRoute) } }
+
     NavDisplay(
         backStack = backStack,
         onBack = ::back,
@@ -116,11 +119,11 @@ fun DukaanApp() {
         entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
         entryProvider = entryProvider {
             entry<LoginRoute> {
-                val vm = viewModel { PhoneViewModel() }
-                PhoneScreen(vm) { phone -> open(PinRoute(phone)) }
+                val vm = viewModel { PhoneViewModel(repository) }
+                PhoneScreen(vm) { phone, returning -> open(PinRoute(phone, returning)) }
             }
             entry<PinRoute> { route ->
-                val vm = viewModel(key = "pin-${route.phone}") { PinViewModel(route.phone, repository) }
+                val vm = viewModel(key = "pin-${route.phone}-${route.returning}") { PinViewModel(route.phone, route.returning, repository) }
                 PinScreen(vm, onBack = ::back, onSignedIn = { reset(HomeRoute) })
             }
             entry<HomeRoute> {
@@ -153,7 +156,7 @@ fun DukaanApp() {
                 OrderPlacedScreen(vm, onDone = { reset(HomeRoute) })
             }
             entry<AddDistributorRoute> {
-                val vm = viewModel { AddDistributorViewModel() }
+                val vm = viewModel { AddDistributorViewModel(repository) }
                 AddDistributorScreen(vm, onBack = ::back)
             }
         },

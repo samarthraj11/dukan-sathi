@@ -2,7 +2,7 @@ package com.dukaansaathi.core.model
 
 import androidx.compose.ui.graphics.Color
 
-enum class DistributorStatus { Active, Pending }
+enum class DistributorStatus { Active, Pending, Rejected }
 enum class Tone { Ok, Plain, Wait }
 
 data class Distributor(
@@ -38,10 +38,18 @@ data class Product(
     fun pcs(qty: Qty): Int = bundles(qty) * PCS_PER_BUNDLE
 }
 
+/** [step] is the position on the five-step progress line; 0 for orders that were dropped. */
 enum class OrderStatus(val label: String, val step: Int) {
     Placed("Placed", 1),
+    Confirmed("Confirmed", 2),
+    Packed("Packed", 3),
     OnTheWay("On the way", 4),
     Delivered("Delivered", 5),
+    Rejected("Rejected", 0),
+    Cancelled("Cancelled", 0);
+
+    val isDropped: Boolean get() = step == 0
+    val isOpen: Boolean get() = step in 1..4
 }
 
 data class Order(
@@ -51,6 +59,7 @@ data class Order(
     val date: String,
     val amount: Int,
     val status: OrderStatus,
+    val placedAt: Long,
 )
 
 /** Shops order only in whole petis and bundles, never single pieces. A bundle is 12 packets. */
@@ -70,4 +79,3 @@ const val PCS_PER_BUNDLE = 12
 const val BUNDLES_PER_PETI = 12
 const val PCS_PER_PETI = BUNDLES_PER_PETI * PCS_PER_BUNDLE // 144
 const val GST_RATE = 0.18
-const val OFFER_THRESHOLD = 6000

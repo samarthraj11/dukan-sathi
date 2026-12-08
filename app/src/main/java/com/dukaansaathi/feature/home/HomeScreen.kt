@@ -58,6 +58,13 @@ fun HomeScreen(vm: HomeViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> 
     vm.collectSideEffect { if (it is HomeSideEffect.OpenCart) onOpenCart() }
     var sheetOpen by remember { mutableStateOf(false) }
     val distributor = state.distributor
+    if (distributor == null) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            NoDistributor(state.loading, state.distributors.isNotEmpty(), state.error, vm::refresh, onAddDistributor, Modifier.weight(1f))
+            BottomNav(Tab.Home, onTab)
+        }
+        return
+    }
     val active = state.activeOrder
     val last = state.lastOrder
 
@@ -77,9 +84,9 @@ fun HomeScreen(vm: HomeViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> 
                         .size(52.dp)
                         .clip(CircleShape)
                         .background(Ds.Ink)
-                        .semantics { contentDescription = "Gupta General Store" },
+                        .semantics { contentDescription = state.shopName },
                     contentAlignment = Alignment.Center,
-                ) { Text("G", color = Ds.Gold, fontFamily = Yatra, fontSize = 26.sp) }
+                ) { Text(state.shopName.take(1).uppercase(), color = Ds.Gold, fontFamily = Yatra, fontSize = 26.sp) }
                 DistributorChip(distributor, onClick = { sheetOpen = true })
             }
 
@@ -100,11 +107,17 @@ fun HomeScreen(vm: HomeViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> 
                     }
                 } else {
                     Text(distributor.name, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
-                    Text("All delivered", fontFamily = Yatra, fontSize = 38.sp, lineHeight = 42.sp)
+                    Text(if (state.history.isEmpty()) "No orders yet" else "All done", fontFamily = Yatra, fontSize = 38.sp, lineHeight = 42.sp)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        if (active == null) "Ready to order" else if (active.status == OrderStatus.Placed) "Waiting to confirm" else "Arriving by 4 PM",
+                        when (active?.status) {
+                            null -> "Ready to order"
+                            OrderStatus.Placed -> "Waiting to confirm"
+                            OrderStatus.Confirmed -> "Being packed soon"
+                            OrderStatus.Packed -> "Ready to leave"
+                            else -> "Coming to you"
+                        },
                         fontSize = 21.sp,
                         fontWeight = FontWeight.Bold,
                     )
@@ -128,6 +141,7 @@ fun HomeScreen(vm: HomeViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> 
                 .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
+            if (state.error.isNotEmpty()) ErrorBar(state.error, vm::refresh)
             val againEnabled = last.pcs > 0
             Row(
                 Modifier
@@ -165,18 +179,7 @@ fun HomeScreen(vm: HomeViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> 
                         }
                         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(rupees(o.amount), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                            val (fill, ink) = when (o.status) {
-                                OrderStatus.Placed -> Ds.GoldTint to Ds.Ink
-                                OrderStatus.OnTheWay -> Ds.GreenTint to Ds.GreenText
-                                OrderStatus.Delivered -> Ds.Soft to Ds.Sub
-                            }
-                            Text(
-                                o.status.label,
-                                Modifier.clip(RoundedCornerShape(6.dp)).background(fill).padding(horizontal = 10.dp),
-                                color = ink,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
+                            StatusTag(o.status)
                         }
                     }
                 }

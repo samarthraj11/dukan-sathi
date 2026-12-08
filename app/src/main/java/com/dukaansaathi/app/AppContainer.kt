@@ -1,23 +1,25 @@
 package com.dukaansaathi.app
 
 import android.content.Context
+import com.dukaansaathi.BuildConfig
 import com.dukaansaathi.data.local.SessionStore
-import com.dukaansaathi.data.repository.InMemoryDukaanRepository
+import com.dukaansaathi.data.remote.ApiClient
+import com.dukaansaathi.data.repository.ApiDukaanRepository
 import com.dukaansaathi.domain.repository.DukaanRepository
 
-/** Single place that builds the app's dependencies. Swap the repository here when a backend arrives. */
+/** Single place that builds the app's dependencies. */
 object AppContainer {
-    private var sessionStore: SessionStore? = null
     private var repo: DukaanRepository? = null
 
     val repository: DukaanRepository
         get() = checkNotNull(repo) { "AppContainer must be initialized before use." }
 
     fun initialize(context: Context) {
-        if (sessionStore == null) sessionStore = SessionStore(context.applicationContext)
-        if (repo == null) repo = InMemoryDukaanRepository(checkNotNull(sessionStore))
+        if (repo != null) return
+        val session = SessionStore(context.applicationContext)
+        repo = ApiDukaanRepository(ApiClient(BuildConfig.API_URL) { session.token }, session)
     }
 
-    /** True when a number is remembered on this phone, so the app opens on Home instead of Login. */
-    fun isSignedIn(): Boolean = repository.phone().isNotEmpty()
+    /** True when this phone holds a login, so the app opens on Home instead of Login. */
+    fun isSignedIn(): Boolean = repository.isSignedIn()
 }

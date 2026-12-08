@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,13 +55,13 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
     val state by vm.collectAsState()
     val order = state.order ?: return
     val distributor = state.distributor ?: return
-    val placedAt = remember { SimpleDateFormat("h:mm a", Locale.ENGLISH).format(Date()).uppercase() }
+    val placedAt = SimpleDateFormat("h:mm a", Locale.ENGLISH).format(Date(order.placedAt)).uppercase()
     val steps = listOf(
         Step("Placed", placedAt, StepState.Done),
         Step("Confirmed", "Waiting", StepState.Now),
         Step("Packed", "", StepState.Todo),
         Step("On the way", "", StepState.Todo),
-        Step("Delivered", "Tue 25 Nov", StepState.Todo),
+        Step("Delivered", "", StepState.Todo),
     )
 
     Column(Modifier.fillMaxSize()) {

@@ -8,7 +8,7 @@ import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 class AccountViewModel(private val repository: DukaanRepository) : ViewModel(), OrbitContainerHost<AccountState, AccountState, AccountSideEffect> {
     override val container = orbitContainer<AccountState, AccountSideEffect>(
-        AccountState(repository.phone(), repository.distributors().filter { it.status == DistributorStatus.Active }),
+        AccountState(repository.shopName().ifEmpty { "My shop" }, repository.phone(), repository.distributors().filter { it.status == DistributorStatus.Active }),
     )
 
     fun logOut() = intent {

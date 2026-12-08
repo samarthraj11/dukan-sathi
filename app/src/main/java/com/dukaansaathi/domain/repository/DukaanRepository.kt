@@ -5,28 +5,41 @@ import com.dukaansaathi.core.model.Order
 import com.dukaansaathi.core.model.Product
 import com.dukaansaathi.core.model.Qty
 import com.dukaansaathi.core.model.Totals
+import kotlinx.coroutines.flow.Flow
 
-/** Everything the screens need. The in-memory version is replaced by a backend later. */
+/** A failed server call. [message] is written for the shopkeeper. */
+class ApiError(val code: String, override val message: String) : Exception(message)
+
+/**
+ * Everything the screens need. Plain functions read what was last loaded, so screens draw at once;
+ * suspend functions talk to the server and throw [ApiError].
+ */
 interface DukaanRepository {
     // Session
-    fun isKnownPhone(phone: String): Boolean
-    fun checkPin(phone: String, pin: String): Boolean
-    fun signIn(phone: String)
-    fun signOut()
+    suspend fun isRegistered(phone: String): Boolean
+    suspend fun signIn(phone: String, pin: String, returning: Boolean)
+    suspend fun signOut()
+    fun isSignedIn(): Boolean
     fun phone(): String
+    fun shopName(): String
+
+    /** Emits when the server no longer accepts this login. */
+    val sessionExpired: Flow<Unit>
+
+    /** Loads distributors, orders and the selected distributor's catalogue. */
+    suspend fun sync()
 
     // Distributors
     fun distributors(): List<Distributor>
-    fun selectedDistributor(): Distributor
-    fun selectDistributor(id: String)
+    fun selectedDistributor(): Distributor?
+    suspend fun selectDistributor(id: String)
+    suspend fun requestDistributor(phone: String)
 
     // Catalogue and cart, always for the selected distributor
     fun products(): List<Product>
-    fun usualOrder(): Map<String, Qty>
     fun lastOrder(): Map<String, Qty>
     fun qty(productId: String): Qty
     fun setQty(productId: String, qty: Qty)
-    fun fillCart(items: Map<String, Qty>)
     fun replaceCart(items: Map<String, Qty>)
     fun clearCart()
     fun totals(): Totals
@@ -34,5 +47,7 @@ interface DukaanRepository {
     // Orders from every distributor
     fun orders(): List<Order>
     fun order(id: String): Order?
-    fun placeOrder(): Order?
+
+    /** Returns null when the cart is empty. */
+    suspend fun placeOrder(): Order?
 }

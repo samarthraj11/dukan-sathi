@@ -2,15 +2,22 @@ package com.dukaansaathi.data.local
 
 import android.content.Context
 
-/** Remembers which number is signed in, so the app opens straight to Home next time. */
+/** What is remembered on this phone, so the app opens straight to Home next time. */
 class SessionStore(context: Context) {
     private val prefs = context.getSharedPreferences("dukaan_session", Context.MODE_PRIVATE)
 
-    var phone: String
-        get() = prefs.getString(KEY_PHONE, "").orEmpty()
-        set(value) { prefs.edit().putString(KEY_PHONE, value).apply() }
+    var token: String by Pref("token")
+    var phone: String by Pref("phone")
+    var shopName: String by Pref("shopName")
+    var distributorId: String by Pref("distributorId")
 
-    private companion object {
-        const val KEY_PHONE = "phone"
+    fun clear() = prefs.edit().clear().apply()
+
+    private inner class Pref(private val key: String) {
+        operator fun getValue(thisRef: Any?, property: kotlin.reflect.KProperty<*>): String =
+            prefs.getString(key, "").orEmpty()
+
+        operator fun setValue(thisRef: Any?, property: kotlin.reflect.KProperty<*>, value: String) =
+            prefs.edit().putString(key, value).apply()
     }
 }

@@ -121,8 +121,9 @@ fun OrdersScreen(vm: OrdersViewModel, onTab: (Tab) -> Unit) {
         }
 
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 24.dp)) {
+            if (state.error.isNotEmpty()) item { ErrorBar(state.error, vm::refresh, Modifier.padding(top = 8.dp)) }
             items(shown, key = { it.id }) { o ->
-                val d = state.distributors.first { it.id == o.distributorId }
+                val d = state.distributors.firstOrNull { it.id == o.distributorId } ?: return@items
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -135,18 +136,7 @@ fun OrdersScreen(vm: OrdersViewModel, onTab: (Tab) -> Unit) {
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(rupees(o.amount), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                        val (fill, ink) = when (o.status) {
-                            OrderStatus.Placed -> Ds.GoldTint to Ds.Ink
-                            OrderStatus.OnTheWay -> Ds.GreenTint to Ds.GreenText
-                            OrderStatus.Delivered -> Ds.Soft to Ds.Sub
-                        }
-                        Text(
-                            o.status.label,
-                            Modifier.clip(RoundedCornerShape(6.dp)).background(fill).padding(horizontal = 10.dp),
-                            color = ink,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
+                        StatusTag(o.status)
                     }
                 }
                 HorizontalDivider(color = Ds.Line)

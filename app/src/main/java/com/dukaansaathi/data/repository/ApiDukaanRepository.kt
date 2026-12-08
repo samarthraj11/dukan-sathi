@@ -1,0 +1,210 @@
+package com.dukaansaathi.data.repository
+
+import com.dukaansaathi.core.model.Distributor
+import com.dukaansaathi.core.model.DistributorStatus
+import com.dukaansaathi.core.model.Order
+import com.dukaansaathi.core.model.Product
+import com.dukaansaathi.core.model.Qty
+import com.dukaansaathi.core.model.Tone
+import com.dukaansaathi.core.model.Totals
+import com.dukaansaathi.data.local.SessionStore
+import com.dukaansaathi.data.local.distributorColor
+import com.dukaansaathi.data.remote.ApiClient
+import com.dukaansaathi.data.remote.map
+import com.dukaansaathi.data.remote.textOrNull
+import com.dukaansaathi.data.remote.toItems
+import com.dukaansaathi.data.remote.toOrder
+import com.dukaansaathi.data.remote.toProduct
+import com.dukaansaathi.domain.pricing.priceItems
+import com.dukaansaathi.domain.repository.ApiError
+import com.dukaansaathi.domain.repository.DukaanRepository
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+
+/** The server owns distributors, catalogue and orders. The cart stays on the phone until placed. */
+class ApiDukaanRepository(private val api: ApiClient, private val session: SessionStore) : DukaanRepository {
+    @Volatile private var distributors = emptyList<Distributor>()
+    @Volatile private var products = emptyList<Product>()
+    @Volatile private var orders = emptyList<Order>()
+    @Volatile private var lastItems = emptyMap<String, Qty>()
+    private val syncing = Mutex()
+
+    // Key is "distributorId/productId".
+    private val cart = ConcurrentHashMap<String, Qty>()
+
+    // One id per cart, reused when "Place order" is retried, so the server never makes two orders.
+    private val requestIds = ConcurrentHashMap<String, String>()
+
+    override val sessionExpired = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    override suspend fun isRegistered(phone: String): Boolean =
+        JSONObject(api.post("/api/auth/status", JSONObject().put("phone", phone))).getBoolean("registered")
+
+    override suspend fun signIn(phone: String, pin: String, returning: Boolean) {
+        forget()
+        val path = if (returning) "/api/auth/login" else "/api/auth/register"
+        val reply = JSONObject(api.post(path, JSONObject().put("phone", phone).put("pin", pin)))
+        val user = reply.getJSONObject("user")
+        session.token = reply.getString("token")
+        if (user.getString("role") != "SHOP") {
+            signOut()
+            throw ApiError("distributor", "Distributor screens are coming soon.")
+        }
+        session.phone = phone
+        session.shopName = user.textOrNull("shopName").orEmpty()
+    }
+
+    override suspend fun signOut() {
+        try {
+            api.post("/api/auth/logout")
+        } catch (e: ApiError) {
+            // Logging out must work offline too; the token is dropped from the phone either way.
+        }
+        forget()
+    }
+
+    private fun forget() {
+        session.clear()
+        distributors = emptyList()
+        products = emptyList()
+        orders = emptyList()
+        lastItems = emptyMap()
+        cart.clear()
+        requestIds.clear()
+    }
+
+    override fun isSignedIn() = session.token.isNotEmpty()
+    override fun phone() = session.phone
+    override fun shopName() = session.shopName
+
+    override suspend fun sync() = signedIn { syncing.withLock { load() } }
+
+    private suspend fun load() {
+        val fetchedOrders = JSONArray(api.get("/api/orders")).map { it.toOrder() }
+        val fetched = JSONArray(api.get("/api/distributors")).map { json ->
+            distributor(json, fetchedOrders)
+        }
+        val selected = pick(fetched)
+        val catalogue = selected?.let { d ->
+            JSONArray(api.get("/api/distributors/${d.id}/products")).map { it.toProduct(d.id) }
+        }.orEmpty()
+        val latest = fetchedOrders.firstOrNull { it.distributorId == selected?.id && !it.status.isDropped }
+        val items = latest?.let { JSONObject(api.get("/api/orders/${it.id}")).toItems() }.orEmpty()
+
+        orders = fetchedOrders
+        distributors = fetched
+        products = catalogue
+        lastItems = items
+    }
+
+    private fun distributor(json: JSONObject, orders: List<Order>): Distributor {
+        val id = json.getLong("id")
+        val name = json.getString("name")
+        val status = when (json.getString("status")) {
+            "ACTIVE" -> DistributorStatus.Active
+            "REJECTED" -> DistributorStatus.Rejected
+            else -> DistributorStatus.Pending
+        }
+        val open = orders.count { it.distributorId == id.toString() && it.status.isOpen }
+        val (note, tone) = when {
+            status == DistributorStatus.Pending -> "Waiting for approval" to Tone.Wait
+            status == DistributorStatus.Rejected -> "Not approved" to Tone.Wait
+            open == 1 -> "1 order in progress" to Tone.Ok
+            open > 1 -> "$open orders in progress" to Tone.Ok
+            else -> "Ready to order" to Tone.Plain
+        }
+        return Distributor(id.toString(), name, name.take(1).uppercase(), distributorColor(id), status, note, tone)
+    }
+
+    private fun pick(all: List<Distributor>): Distributor? {
+        val active = all.filter { it.status == DistributorStatus.Active }
+        return active.firstOrNull { it.id == session.distributorId } ?: active.firstOrNull()
+    }
+
+    override fun distributors() = distributors
+    override fun selectedDistributor() = pick(distributors)
+
+    override suspend fun selectDistributor(id: String) {
+        session.distributorId = id
+        products = emptyList()
+        lastItems = emptyMap()
+        sync()
+    }
+
+    override suspend fun requestDistributor(phone: String) {
+        signedIn { api.post("/api/distributors/requests", JSONObject().put("phone", phone)) }
+    }
+
+    override fun products() = products
+
+    // Only what is still sold, so "Order again" never carries a removed product.
+    override fun lastOrder(): Map<String, Qty> {
+        val sold = products.filter { it.stock != com.dukaansaathi.core.model.Stock.Out }.map { it.id }.toSet()
+        return lastItems.filterKeys { it in sold }
+    }
+
+    private fun key(productId: String) = "${selectedDistributor()?.id}/$productId"
+
+    override fun qty(productId: String) = cart[key(productId)] ?: Qty()
+
+    override fun setQty(productId: String, qty: Qty) {
+        if (qty.isEmpty) cart.remove(key(productId)) else cart[key(productId)] = qty
+        selectedDistributor()?.let { requestIds.remove(it.id) }
+    }
+
+    override fun replaceCart(items: Map<String, Qty>) {
+        clearCart()
+        items.forEach { (id, qty) -> setQty(id, qty) }
+    }
+
+    override fun clearCart() {
+        val distributorId = selectedDistributor()?.id ?: return
+        cart.keys.removeAll { it.startsWith("$distributorId/") }
+        requestIds.remove(distributorId)
+    }
+
+    private fun cartItems(): Map<String, Qty> {
+        val prefix = "${selectedDistributor()?.id}/"
+        return cart.filterKeys { it.startsWith(prefix) }.mapKeys { it.key.removePrefix(prefix) }
+    }
+
+    override fun totals(): Totals = priceItems(cartItems(), products)
+
+    override fun orders() = orders
+    override fun order(id: String) = orders.firstOrNull { it.id == id }
+
+    override suspend fun placeOrder(): Order? {
+        val distributorId = selectedDistributor()?.id ?: return null
+        val lines = totals().lines
+        if (lines.isEmpty()) return null
+        val body = JSONObject()
+            .put("distributorId", distributorId.toLong())
+            .put("requestId", requestIds.getOrPut(distributorId) { UUID.randomUUID().toString() })
+            .put(
+                "items",
+                JSONArray(lines.map { JSONObject().put("productId", it.product.id.toLong()).put("peti", it.qty.peti).put("bundle", it.qty.bundle) }),
+            )
+        val reply = signedIn { JSONObject(api.post("/api/orders", body)) }
+        val order = reply.getJSONObject("order").toOrder()
+        orders = listOf(order) + orders.filter { it.id != order.id }
+        lastItems = reply.toItems()
+        clearCart()
+        return order
+    }
+
+    /** Sends the shop back to login if the server has ended the session. */
+    private suspend fun <T> signedIn(call: suspend () -> T): T = try {
+        call()
+    } catch (e: ApiError) {
+        if (e.code == "signed_out") {
+            forget()
+            sessionExpired.tryEmit(Unit)
+        }
+        throw e
+    }
+}

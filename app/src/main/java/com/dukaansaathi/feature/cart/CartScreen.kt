@@ -56,8 +56,6 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
     vm.collectSideEffect { if (it is CartSideEffect.OrderPlaced) onPlaced(it.orderId) }
     val distributor = state.distributor
     val t = state.totals
-    val hasOffer = state.hasOffer
-    val toGo = state.toGo
     var editing by remember { mutableStateOf<Product?>(null) }
     CartQuantitySheet(vm, editing, t.lines) { editing = null }
 
@@ -75,16 +73,18 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
                 }
                 Text("Cart", fontFamily = Yatra, fontSize = 36.sp)
             }
-            Row(
-                Modifier
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Ds.GoldTint)
-                    .padding(start = 6.dp, end = 14.dp, top = 4.dp, bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Avatar(distributor.initial, distributor.color, 30.dp)
-                Text(distributor.name.substringBefore(' '), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            if (distributor != null) {
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Ds.GoldTint)
+                        .padding(start = 6.dp, end = 14.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Avatar(distributor.initial, distributor.color, 30.dp)
+                    Text(distributor.name.substringBefore(' '), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
 
@@ -130,27 +130,6 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
                     HorizontalDivider(color = Ds.Line)
                 }
 
-                if (hasOffer) {
-                    Row(
-                        Modifier
-                            .padding(top = 14.dp)
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Ds.Gold)
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Icon(Icons.Rounded.Star, null, Modifier.size(28.dp))
-                        Text(
-                            if (toGo > 0) "Add ${rupees(toGo)} more, get 1 bundle free" else "1 bundle free added",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            lineHeight = 25.sp,
-                        )
-                    }
-                }
-
                 Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("GST 18%", fontSize = 19.sp, fontWeight = FontWeight.Medium, color = Ds.Sub)
                     Text(rupees(t.gst), fontSize = 19.sp, fontWeight = FontWeight.Medium, color = Ds.Sub)
@@ -161,15 +140,18 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
                 }
 
                 Row(Modifier.padding(top = 10.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    InfoChip("Tue 25 Nov", Icons.Outlined.LocalShipping, Ds.GreenTint, Ds.GreenText, Modifier.weight(1f))
                     InfoChip("On delivery", WalletIcon, Ds.Soft, Ds.Ink, Modifier.weight(1f))
                 }
             }
 
             Spacer(Modifier.height(12.dp))
+            if (state.error.isNotEmpty()) {
+                Text(state.error, Modifier.padding(bottom = 8.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
+            }
             PrimaryButton(
-                "Place order",
+                if (state.placing) "Placing order" else "Place order",
                 onClick = vm::placeOrder,
+                enabled = !state.placing,
                 height = 70.dp,
                 fontSize = 26.sp,
             )
