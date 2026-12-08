@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -28,6 +30,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +42,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -55,6 +59,12 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean) -> Unit) {
     vm.collectSideEffect { if (it is PhoneSideEffect.OpenPin) onContinue(it.phone, it.returning) }
     var lang by remember { mutableStateOf(Lang.English) }
     val ready = state.ready
+    val scroll = rememberScrollState()
+    val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    // maxValue grows as the keyboard rises, so the number field slides up with it.
+    LaunchedEffect(keyboardOpen, scroll.maxValue) {
+        if (keyboardOpen) scroll.scrollTo(scroll.maxValue)
+    }
 
     Column(
         Modifier
@@ -63,11 +73,10 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean) -> Unit) {
             .navigationBarsPadding()
             .imePadding(),
     ) {
-        // Scrolls when the keyboard is open, so the button below stays reachable.
         Column(
             Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(start = 24.dp, end = 24.dp, top = 20.dp),
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -100,12 +109,15 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean) -> Unit) {
             Text("Next you will set a 6-digit PIN. No OTP needed.", Modifier.padding(top = 8.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)
         }
 
-        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 32.dp)) {
+        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = if (keyboardOpen) 12.dp else 32.dp)) {
             if (state.error.isNotEmpty()) {
                 Text(state.error, Modifier.padding(bottom = 10.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
             }
             PrimaryButton(if (state.busy) "Please wait" else "Continue", vm::continueToPin, enabled = ready, height = 68.dp, fontSize = 25.sp)
-            Text("Distributor? Use the number registered with us.", Modifier.padding(top = 14.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)
+            // Left out while typing to give the number field more room.
+            if (!keyboardOpen) {
+                Text("Distributor? Use the number registered with us.", Modifier.padding(top = 14.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)
+            }
         }
     }
 }
