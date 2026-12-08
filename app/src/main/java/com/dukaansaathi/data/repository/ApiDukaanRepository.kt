@@ -2,6 +2,7 @@ package com.dukaansaathi.data.repository
 
 import com.dukaansaathi.core.model.Distributor
 import com.dukaansaathi.core.model.DistributorStatus
+import com.dukaansaathi.core.model.FoundDistributor
 import com.dukaansaathi.core.model.Order
 import com.dukaansaathi.core.model.Product
 import com.dukaansaathi.core.model.Qty
@@ -23,6 +24,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.URLEncoder
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -136,8 +138,19 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
         sync()
     }
 
-    override suspend fun requestDistributor(phone: String) {
-        signedIn { api.post("/api/distributors/requests", JSONObject().put("phone", phone)) }
+    override suspend fun searchDistributors(name: String): List<FoundDistributor> = signedIn {
+        val query = URLEncoder.encode(name, "UTF-8")
+        JSONArray(api.get("/api/distributors/search?name=$query")).map {
+            val id = it.getLong("id")
+            FoundDistributor(id.toString(), it.getString("name"), it.getString("phoneEnding"), it.getBoolean("added"), distributorColor(id))
+        }
+    }
+
+    override suspend fun joinDistributor(id: String, pin: String) {
+        signedIn { api.post("/api/distributors/$id/join", JSONObject().put("pin", pin)) }
+        session.distributorId = id
+        products = emptyList()
+        lastItems = emptyMap()
     }
 
     override fun products() = products

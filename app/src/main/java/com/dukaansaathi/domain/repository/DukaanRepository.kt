@@ -1,6 +1,7 @@
 package com.dukaansaathi.domain.repository
 
 import com.dukaansaathi.core.model.Distributor
+import com.dukaansaathi.core.model.FoundDistributor
 import com.dukaansaathi.core.model.Order
 import com.dukaansaathi.core.model.Product
 import com.dukaansaathi.core.model.Qty
@@ -33,7 +34,10 @@ interface DukaanRepository {
     fun distributors(): List<Distributor>
     fun selectedDistributor(): Distributor?
     suspend fun selectDistributor(id: String)
-    suspend fun requestDistributor(phone: String)
+    suspend fun searchDistributors(name: String): List<FoundDistributor>
+
+    /** Adds the distributor with the PIN it gave the shop, and selects it. */
+    suspend fun joinDistributor(id: String, pin: String)
 
     // Catalogue and cart, always for the selected distributor
     fun products(): List<Product>

@@ -64,7 +64,7 @@ fun NoDistributor(loading: Boolean, waiting: Boolean, error: String, onRetry: ()
             else -> {
                 Text(if (waiting) "Waiting for approval" else "Add your distributor", fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Text(
-                    if (waiting) "You can order once they approve you." else "You need their mobile number.",
+                    if (waiting) "You can order once they approve you." else "Search their name and enter their PIN.",
                     fontSize = 20.sp,
                     color = Ds.Sub,
                     textAlign = TextAlign.Center,

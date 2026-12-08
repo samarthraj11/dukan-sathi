@@ -1,10 +1,15 @@
 package com.dukaansaathi.feature.adddistributor
 
+import com.dukaansaathi.core.model.FoundDistributor
+
 data class AddDistributorState(
-    val number: String = "",
-    val sent: Boolean = false,
-    val busy: Boolean = false,
-    val error: String = "",
-) {
-    val canSend: Boolean get() = number.length == 10 && !sent && !busy
-}
+    val query: String = "",
+    val results: List<FoundDistributor> = emptyList(),
+    val searching: Boolean = false,
+    val searchError: String = "",
+    // The distributor whose PIN is being typed, or null.
+    val chosen: FoundDistributor? = null,
+    val pin: String = "",
+    val pinError: String = "",
+    val joining: Boolean = false,
+)

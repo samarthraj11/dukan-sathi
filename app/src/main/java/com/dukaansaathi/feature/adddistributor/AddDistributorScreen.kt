@@ -1,52 +1,78 @@
 package com.dukaansaathi.feature.adddistributor
 
-import com.dukaansaathi.core.designsystem.*
-import com.dukaansaathi.core.model.*
-import com.dukaansaathi.ui.theme.*
-import androidx.compose.runtime.getValue
-import org.orbitmvi.orbit.compose.collectAsState
-import org.orbitmvi.orbit.compose.collectSideEffect
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dukaansaathi.core.designsystem.Avatar
+import com.dukaansaathi.core.designsystem.ErrorBar
+import com.dukaansaathi.core.designsystem.Keypad
+import com.dukaansaathi.core.designsystem.PIN_LENGTH
+import com.dukaansaathi.core.designsystem.PinBlanks
+import com.dukaansaathi.core.designsystem.PrimaryButton
+import com.dukaansaathi.core.model.FoundDistributor
+import com.dukaansaathi.ui.theme.Ds
+import com.dukaansaathi.ui.theme.Mukta
+import com.dukaansaathi.ui.theme.Yatra
+import org.orbitmvi.orbit.compose.collectAsState
+import org.orbitmvi.orbit.compose.collectSideEffect
 
+/** Search a distributor by name, then add it with the PIN they gave the shop. */
 @Composable
 fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
     val state by vm.collectAsState()
-    val number = state.number
-    val sent = state.sent
+    vm.collectSideEffect { if (it is AddDistributorSideEffect.Added) onBack() }
+    val focus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(Unit) { focus.requestFocus() }
 
     Column(
         Modifier
@@ -54,9 +80,8 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()
-            .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 28.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 20.dp),
     ) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(Modifier.size(52.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", Modifier.size(32.dp))
@@ -64,39 +89,55 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
             Text("Add distributor", fontFamily = Yatra, fontSize = 36.sp)
         }
 
-        Text("Distributor's number", Modifier.padding(top = 28.dp, bottom = 10.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
-        PhoneField(number, vm::setNumber, "98100 12345") { vm.send() }
-
-        Spacer(Modifier.height(20.dp))
-        PrimaryButton(
-            if (sent) "Request sent" else "Send request",
-            onClick = vm::send,
-            enabled = state.canSend,
-            height = 68.dp,
-        )
-        if (state.error.isNotEmpty()) {
-            Text(state.error, Modifier.padding(top = 10.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
-        }
-
         Row(
-            Modifier.fillMaxWidth().padding(vertical = 26.dp),
+            Modifier
+                .padding(top = 20.dp)
+                .fillMaxWidth()
+                .heightIn(min = 60.dp)
+                .border(2.dp, Ds.LineStrong, RoundedCornerShape(12.dp))
+                .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Box(Modifier.weight(1f).height(2.dp).background(Ds.Line))
-            Text("or", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Ds.Sub)
-            Box(Modifier.weight(1f).height(2.dp).background(Ds.Line))
+            Icon(Icons.Rounded.Search, null, Modifier.size(28.dp), tint = Ds.Sub)
+            BasicTextField(
+                value = state.query,
+                onValueChange = vm::setQuery,
+                modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = "Search distributor" },
+                singleLine = true,
+                textStyle = TextStyle(fontFamily = Mukta, fontSize = 23.sp, fontWeight = FontWeight.Medium, color = Ds.Ink),
+                cursorBrush = SolidColor(Ds.Primary),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Search),
+                decorationBox = { inner ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (state.query.isEmpty()) Text("Distributor name", fontSize = 23.sp, color = Ds.Sub)
+                        inner()
+                    }
+                },
+            )
         }
 
-        OutlineButton(
-            "Scan their QR code",
-            onClick = { },
-            height = 64.dp,
-            leading = { Icon(Icons.Outlined.QrCodeScanner, null, Modifier.padding(end = 12.dp).size(30.dp)) },
-        )
+        LazyColumn(Modifier.weight(1f).padding(top = 8.dp)) {
+            if (state.searchError.isNotEmpty()) item { ErrorBar(state.searchError, vm::retry, Modifier.padding(top = 8.dp)) }
+            items(state.results, key = { it.id }) { d ->
+                Result(d) {
+                    focusManager.clearFocus()
+                    vm.choose(d)
+                }
+                HorizontalDivider(color = Ds.Line)
+            }
+            val nothing = state.results.isEmpty() && state.searchError.isEmpty() && state.query.trim().length >= 2
+            if (nothing) {
+                item {
+                    Text(
+                        if (state.searching) "Searching" else "No distributor with that name.",
+                        Modifier.padding(vertical = 18.dp),
+                        fontSize = 20.sp,
+                        color = Ds.Sub,
+                    )
+                }
+            }
         }
-
-        Spacer(Modifier.height(12.dp))
 
         Row(
             Modifier
@@ -108,12 +149,65 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(Icons.Outlined.Info, null, Modifier.size(28.dp))
-            Text(
-                if (sent) "Request sent. You can order once they approve." else "They approve you first. Then you can order.",
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Medium,
-                lineHeight = 26.sp,
+            Text("Ask your distributor for their PIN.", fontSize = 19.sp, fontWeight = FontWeight.Medium, lineHeight = 26.sp)
+        }
+    }
+
+    state.chosen?.let { PinSheet(it, state, vm) }
+}
+
+@Composable
+private fun Result(d: FoundDistributor, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(enabled = !d.added, onClick = onClick).padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Avatar(d.name.take(1).uppercase(), d.color, 52.dp, faded = d.added)
+        Column(Modifier.weight(1f)) {
+            Text(d.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp)
+            Text("Number ends ${d.phoneEnding}", fontSize = 17.sp, color = Ds.Sub)
+        }
+        if (d.added) {
+            Text("Added", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Ds.Sub)
+        } else {
+            Box(
+                Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp)).background(Ds.Primary).padding(horizontal = 24.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text("Add", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PinSheet(d: FoundDistributor, state: AddDistributorState, vm: AddDistributorViewModel) {
+    ModalBottomSheet(
+        onDismissRequest = vm::dismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Color.White,
+        shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
+    ) {
+        Column(
+            Modifier
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(d.name, fontFamily = Yatra, fontSize = 30.sp, lineHeight = 34.sp)
+            Text("Enter the 6-digit PIN they gave you.", fontSize = 20.sp, color = Ds.Sub)
+            PinBlanks(state.pin)
+            if (state.pinError.isNotEmpty()) {
+                Text(state.pinError, color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
+            }
+            PrimaryButton(
+                if (state.joining) "Please wait" else "Add distributor",
+                onClick = vm::join,
+                enabled = state.pin.length == PIN_LENGTH && !state.joining,
+                height = 62.dp,
             )
+            Keypad(vm::onKey)
         }
     }
 }

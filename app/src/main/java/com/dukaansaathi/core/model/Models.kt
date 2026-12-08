@@ -15,6 +15,9 @@ data class Distributor(
     val tone: Tone,
 )
 
+/** A search result on the Add distributor screen. */
+data class FoundDistributor(val id: String, val name: String, val phoneEnding: String, val added: Boolean, val color: Color)
+
 enum class Stock { In, Low, Out }
 
 enum class Motif { Round, Square, Butter, Drop, Sandwich, TwoTone, Cake }
