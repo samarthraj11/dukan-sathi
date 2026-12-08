@@ -40,6 +40,7 @@ fun PhoneField(
     onDone: () -> Unit = {},
 ) {
     val shape = RoundedCornerShape(12.dp)
+    val (number, onNumber) = rememberEndCursorText(value, onChange) { it.filter(Char::isDigit).take(10) }
     Row(
         Modifier
             .fillMaxWidth()
@@ -58,8 +59,8 @@ fun PhoneField(
         ) { Text("+91", fontSize = 30.sp, fontWeight = FontWeight.Bold) }
 
         BasicTextField(
-            value = value,
-            onValueChange = { onChange(it.filter(Char::isDigit).take(10)) },
+            value = number,
+            onValueChange = onNumber,
             modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
             singleLine = true,
             textStyle = TextStyle(fontFamily = Mukta, fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.04.em, color = Ds.Ink),
@@ -69,7 +70,7 @@ fun PhoneField(
             visualTransformation = PhoneTransformation,
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
-                    if (value.isEmpty()) {
+                    if (number.text.isEmpty()) {
                         Text(placeholder, fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.04.em, color = Ds.LineStrong)
                     }
                     inner()

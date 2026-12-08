@@ -97,9 +97,10 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Icon(Icons.Rounded.Search, null, Modifier.size(26.dp), tint = Ds.Sub)
+                val (search, onSearch) = rememberEndCursorText(query, vm::setQuery)
                 BasicTextField(
-                    value = query,
-                    onValueChange = vm::setQuery,
+                    value = search,
+                    onValueChange = onSearch,
                     modifier = Modifier.weight(1f).semantics { contentDescription = "Search products" },
                     singleLine = true,
                     textStyle = TextStyle(fontFamily = Mukta, fontSize = 22.sp, fontWeight = FontWeight.Medium, color = Ds.Ink),
@@ -107,7 +108,7 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     decorationBox = { inner ->
                         Box(contentAlignment = Alignment.CenterStart) {
-                            if (query.isEmpty()) Text("Search", fontSize = 22.sp, fontWeight = FontWeight.Medium, color = Ds.Sub)
+                            if (search.text.isEmpty()) Text("Search", fontSize = 22.sp, fontWeight = FontWeight.Medium, color = Ds.Sub)
                             inner()
                         }
                     },

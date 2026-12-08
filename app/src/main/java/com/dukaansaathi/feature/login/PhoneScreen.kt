@@ -45,13 +45,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -133,21 +131,14 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String) -> Uni
 private fun NameField(value: String, onChange: (String) -> Unit, onDone: () -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    // Held here because the view model answers a frame late, which made the cursor jump about.
-    var field by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    val (name, onName) = rememberEndCursorText(value, onChange) { it.take(80) } // the server's limit
     val shape = RoundedCornerShape(12.dp)
     val style = TextStyle(fontFamily = Mukta, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Ds.Ink)
 
     Text("Your shop name (optional)", Modifier.padding(top = 20.dp, bottom = 8.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
     BasicTextField(
-        value = field,
-        onValueChange = {
-            // The cursor always stays after the last letter. 80 is the server's limit.
-            if (it.text.length <= 80) {
-                field = it.copy(selection = TextRange(it.text.length))
-                onChange(it.text)
-            }
-        },
+        value = name,
+        onValueChange = onName,
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
         singleLine = true,
         textStyle = style,
@@ -159,7 +150,7 @@ private fun NameField(value: String, onChange: (String) -> Unit, onDone: () -> U
                 Modifier.heightIn(min = 72.dp).border(2.5.dp, Ds.Primary, shape).padding(horizontal = 16.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                if (field.text.isEmpty()) Text("Shop name", style = style, color = Ds.LineStrong)
+                if (name.text.isEmpty()) Text("Shop name", style = style, color = Ds.LineStrong)
                 inner()
             }
         },

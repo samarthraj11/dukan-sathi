@@ -58,6 +58,7 @@ import com.dukaansaathi.core.designsystem.Keypad
 import com.dukaansaathi.core.designsystem.PIN_LENGTH
 import com.dukaansaathi.core.designsystem.PinBlanks
 import com.dukaansaathi.core.designsystem.PrimaryButton
+import com.dukaansaathi.core.designsystem.rememberEndCursorText
 import com.dukaansaathi.core.model.FoundDistributor
 import com.dukaansaathi.ui.theme.Ds
 import com.dukaansaathi.ui.theme.Mukta
@@ -73,6 +74,7 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(Unit) { focus.requestFocus() }
+    val (query, onQuery) = rememberEndCursorText(state.query, vm::setQuery)
 
     Column(
         Modifier
@@ -101,8 +103,8 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
         ) {
             Icon(Icons.Rounded.Search, null, Modifier.size(28.dp), tint = Ds.Sub)
             BasicTextField(
-                value = state.query,
-                onValueChange = vm::setQuery,
+                value = query,
+                onValueChange = onQuery,
                 modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = "Search distributor" },
                 singleLine = true,
                 textStyle = TextStyle(fontFamily = Mukta, fontSize = 23.sp, fontWeight = FontWeight.Medium, color = Ds.Ink),
@@ -110,7 +112,7 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Search),
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.CenterStart) {
-                        if (state.query.isEmpty()) Text("Distributor name", fontSize = 23.sp, color = Ds.Sub)
+                        if (query.text.isEmpty()) Text("Distributor name", fontSize = 23.sp, color = Ds.Sub)
                         inner()
                     }
                 },
