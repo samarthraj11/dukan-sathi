@@ -47,10 +47,12 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
     override suspend fun isRegistered(phone: String): Boolean =
         JSONObject(api.post("/api/auth/status", JSONObject().put("phone", phone))).getBoolean("registered")
 
-    override suspend fun signIn(phone: String, pin: String, returning: Boolean) {
+    override suspend fun signIn(phone: String, pin: String, returning: Boolean, shopName: String) {
         forget()
         val path = if (returning) "/api/auth/login" else "/api/auth/register"
-        val reply = JSONObject(api.post(path, JSONObject().put("phone", phone).put("pin", pin)))
+        val body = JSONObject().put("phone", phone).put("pin", pin)
+        if (!returning && shopName.isNotEmpty()) body.put("shopName", shopName)
+        val reply = JSONObject(api.post(path, body))
         val user = reply.getJSONObject("user")
         session.token = reply.getString("token")
         if (user.getString("role") != "SHOP") {

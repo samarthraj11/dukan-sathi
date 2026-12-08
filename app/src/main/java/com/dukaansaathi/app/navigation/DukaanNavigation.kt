@@ -51,7 +51,7 @@ private fun tabSlide(direction: Int): ContentTransform =
     slideInHorizontally(tween(NAV_ANIMATION_MS)) { it * direction } togetherWith slideOutHorizontally(tween(NAV_ANIMATION_MS)) { -it * direction }
 
 private data object LoginRoute
-private data class PinRoute(val phone: String, val returning: Boolean)
+private data class PinRoute(val phone: String, val returning: Boolean, val name: String)
 private data object HomeRoute
 private data object CatalogueRoute
 private data object OrdersRoute
@@ -120,10 +120,10 @@ fun DukaanApp() {
         entryProvider = entryProvider {
             entry<LoginRoute> {
                 val vm = viewModel { PhoneViewModel(repository) }
-                PhoneScreen(vm) { phone, returning -> open(PinRoute(phone, returning)) }
+                PhoneScreen(vm) { phone, returning, name -> open(PinRoute(phone, returning, name)) }
             }
             entry<PinRoute> { route ->
-                val vm = viewModel(key = "pin-${route.phone}-${route.returning}") { PinViewModel(route.phone, route.returning, repository) }
+                val vm = viewModel(key = "pin-${route.phone}-${route.returning}-${route.name}") { PinViewModel(route.phone, route.returning, route.name, repository) }
                 PinScreen(vm, onBack = ::back, onSignedIn = { reset(HomeRoute) })
             }
             entry<HomeRoute> {

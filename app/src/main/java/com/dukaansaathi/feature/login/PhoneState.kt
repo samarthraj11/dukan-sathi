@@ -1,5 +1,12 @@
 package com.dukaansaathi.feature.login
 
-data class PhoneState(val phone: String = "", val busy: Boolean = false, val error: String = "") {
+/** [isNew] is set once the server says the number has no PIN yet; the name field then appears. */
+data class PhoneState(
+    val phone: String = "",
+    val name: String = "",
+    val isNew: Boolean = false,
+    val busy: Boolean = false,
+    val error: String = "",
+) {
     val ready: Boolean get() = phone.length == 10 && !busy
 }

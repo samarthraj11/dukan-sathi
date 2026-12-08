@@ -18,7 +18,8 @@ class ApiError(val code: String, override val message: String) : Exception(messa
 interface DukaanRepository {
     // Session
     suspend fun isRegistered(phone: String): Boolean
-    suspend fun signIn(phone: String, pin: String, returning: Boolean)
+    /** [shopName] is saved only when the account is new; it may be empty. */
+    suspend fun signIn(phone: String, pin: String, returning: Boolean, shopName: String)
     suspend fun signOut()
     fun isSignedIn(): Boolean
     fun phone(): String

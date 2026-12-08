@@ -39,6 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
@@ -46,6 +48,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -54,9 +57,9 @@ import androidx.compose.ui.unit.sp
 private enum class Lang { English, Hindi }
 
 @Composable
-fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean) -> Unit) {
+fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String) -> Unit) {
     val state by vm.collectAsState()
-    vm.collectSideEffect { if (it is PhoneSideEffect.OpenPin) onContinue(it.phone, it.returning) }
+    vm.collectSideEffect { if (it is PhoneSideEffect.OpenPin) onContinue(it.phone, it.returning, it.name) }
     var lang by remember { mutableStateOf(Lang.English) }
     val ready = state.ready
     val scroll = rememberScrollState()
@@ -106,6 +109,7 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean) -> Unit) {
 
             Text("Your mobile number", Modifier.padding(top = 32.dp, bottom = 8.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             PhoneField(state.phone, vm::setPhone, "98765 43210") { vm.continueToPin() }
+            if (state.isNew) NameField(state.name, vm::setName) { vm.continueToPin() }
             Text("Next you will set a 6-digit PIN. No OTP needed.", Modifier.padding(top = 8.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)
         }
 
@@ -120,6 +124,36 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean) -> Unit) {
             }
         }
     }
+}
+
+/** Takes the cursor when it appears, so a new shop can type straight away or just tap Continue. */
+@Composable
+private fun NameField(value: String, onChange: (String) -> Unit, onDone: () -> Unit) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    val shape = RoundedCornerShape(12.dp)
+    val style = TextStyle(fontFamily = Mukta, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Ds.Ink)
+
+    Text("Your shop name (optional)", Modifier.padding(top = 20.dp, bottom = 8.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+    BasicTextField(
+        value = value,
+        onValueChange = onChange,
+        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        singleLine = true,
+        textStyle = style,
+        cursorBrush = SolidColor(Ds.Primary),
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        decorationBox = { inner ->
+            Box(
+                Modifier.heightIn(min = 72.dp).border(2.5.dp, Ds.Primary, shape).padding(horizontal = 16.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (value.isEmpty()) Text("Shop name", style = style, color = Ds.LineStrong)
+                inner()
+            }
+        },
+    )
 }
 
 @Composable
