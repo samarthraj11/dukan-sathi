@@ -30,13 +30,11 @@ data class Product(
     val distributorId: String,
     val name: String,
     val size: String, // pack weight, e.g. "35 g"
-    val bundlePrice: Int, // before GST; a bundle is 12 packets
     val stock: Stock,
     val left: Int? = null,
     val offer: String? = null,
     val art: Art,
 ) {
-    val petiPrice: Int get() = bundlePrice * BUNDLES_PER_PETI
     fun bundles(qty: Qty): Int = qty.peti * BUNDLES_PER_PETI + qty.bundle
     fun pcs(qty: Qty): Int = bundles(qty) * PCS_PER_BUNDLE
 }
@@ -60,7 +58,7 @@ data class Order(
     val distributorId: String,
     val number: String,
     val date: String,
-    val amount: Int,
+    val pcs: Int,
     val status: OrderStatus,
     val placedAt: Long,
 )
@@ -74,11 +72,10 @@ data class Qty(val peti: Int = 0, val bundle: Int = 0) {
     ).joinToString(" + ")
 }
 
-data class Line(val product: Product, val qty: Qty, val total: Int, val pcs: Int)
+data class Line(val product: Product, val qty: Qty, val pcs: Int)
 
-data class Totals(val lines: List<Line>, val subtotal: Int, val gst: Int, val total: Int, val pcs: Int)
+data class Totals(val lines: List<Line>, val pcs: Int)
 
 const val PCS_PER_BUNDLE = 12
 const val BUNDLES_PER_PETI = 12
 const val PCS_PER_PETI = BUNDLES_PER_PETI * PCS_PER_BUNDLE // 144
-const val GST_RATE = 0.18

@@ -2,7 +2,6 @@ package com.dukaansaathi.feature.account
 
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
-import com.dukaansaathi.domain.pricing.rupees
 import com.dukaansaathi.ui.theme.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect

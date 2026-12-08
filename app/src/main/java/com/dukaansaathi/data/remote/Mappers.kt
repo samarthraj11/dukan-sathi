@@ -22,7 +22,6 @@ fun JSONObject.toProduct(distributorId: String) = Product(
     distributorId = distributorId,
     name = getString("name"),
     size = getString("size"),
-    bundlePrice = getInt("bundlePrice"),
     stock = when (getString("stock")) {
         "LOW" -> Stock.Low
         "OUT" -> Stock.Out
@@ -40,7 +39,7 @@ fun JSONObject.toOrder(): Order {
         distributorId = getLong("distributorId").toString(),
         number = "#${getInt("number")}",
         date = dayLabel(placedAt),
-        amount = getInt("total"),
+        pcs = getInt("pcs"),
         status = when (getString("status")) {
             "CONFIRMED" -> OrderStatus.Confirmed
             "PACKED" -> OrderStatus.Packed

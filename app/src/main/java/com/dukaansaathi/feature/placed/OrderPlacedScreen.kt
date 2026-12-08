@@ -2,7 +2,7 @@ package com.dukaansaathi.feature.placed
 
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
-import com.dukaansaathi.domain.pricing.rupees
+import com.dukaansaathi.domain.cart.pieces
 import com.dukaansaathi.ui.theme.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -82,7 +82,7 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
                     Avatar(distributor.initial, distributor.color, 34.dp)
                     Text(order.number, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
-                Text(rupees(order.amount), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(pieces(order.pcs), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             }
         }
         Box(

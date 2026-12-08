@@ -2,7 +2,7 @@ package com.dukaansaathi.feature.orders
 
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
-import com.dukaansaathi.domain.pricing.rupees
+import com.dukaansaathi.domain.cart.pieces
 import com.dukaansaathi.ui.theme.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -44,14 +44,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Orders from every distributor in one list, each tagged with who and how much. */
+/** Orders from every distributor in one list, each tagged with who and how many pieces. */
 @Composable
 fun OrdersScreen(vm: OrdersViewModel, onTab: (Tab) -> Unit) {
     val state by vm.collectAsState()
     LaunchedEffect(Unit) { vm.refresh() }
     val filter = state.filter
     val active = state.active
-    val monthTotal = state.monthTotal
+    val monthPcs = state.monthPcs
     val perDistributor = state.perDistributor
     val shown = state.shown
 
@@ -66,12 +66,12 @@ fun OrdersScreen(vm: OrdersViewModel, onTab: (Tab) -> Unit) {
         ) {
             Text("Orders", fontFamily = Yatra, fontSize = 36.sp)
             Text("This month", Modifier.padding(top = 8.dp), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
-            Text(rupees(monthTotal), fontFamily = Yatra, fontSize = 40.sp, lineHeight = 44.sp)
+            Text(pieces(monthPcs), fontFamily = Yatra, fontSize = 40.sp, lineHeight = 44.sp)
             Row(
                 Modifier
                     .padding(top = 6.dp)
                     .fillMaxWidth()
-                    .semantics { contentDescription = perDistributor.joinToString { "${it.first.name} ${rupees(it.second)}" } },
+                    .semantics { contentDescription = perDistributor.joinToString { "${it.first.name} ${pieces(it.second)}" } },
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 perDistributor.forEach { (d, total) ->
@@ -82,7 +82,7 @@ fun OrdersScreen(vm: OrdersViewModel, onTab: (Tab) -> Unit) {
                 perDistributor.forEach { (d, total) ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Box(Modifier.size(12.dp).clip(CircleShape).background(d.color))
-                        Text("${d.name.substringBefore(' ')} ${rupees(total)}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("${d.name.substringBefore(' ')} ${pieces(total)}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -135,7 +135,7 @@ fun OrdersScreen(vm: OrdersViewModel, onTab: (Tab) -> Unit) {
                         Text("${o.number}, ${if (o.date == "Today") "today" else o.date}", fontSize = 17.sp, color = Ds.Sub)
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(rupees(o.amount), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text(pieces(o.pcs), fontSize = 22.sp, fontWeight = FontWeight.Bold)
                         StatusTag(o.status)
                     }
                 }

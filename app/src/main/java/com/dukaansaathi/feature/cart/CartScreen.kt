@@ -2,7 +2,7 @@ package com.dukaansaathi.feature.cart
 
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
-import com.dukaansaathi.domain.pricing.rupees
+import com.dukaansaathi.domain.cart.pieces
 import com.dukaansaathi.ui.theme.*
 import androidx.compose.runtime.getValue
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -123,20 +123,15 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
                         Column(Modifier.weight(1f)) {
                             Text(line.product.name, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
                             Text("${line.qty.label()}, ${line.pcs} pcs", fontSize = 18.sp, color = Ds.Sub, lineHeight = 22.sp)
-                            Text(rupees(line.total), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         }
                         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(32.dp), tint = Ds.Sub)
                     }
                     HorizontalDivider(color = Ds.Line)
                 }
 
-                Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("GST 18%", fontSize = 19.sp, fontWeight = FontWeight.Medium, color = Ds.Sub)
-                    Text(rupees(t.gst), fontSize = 19.sp, fontWeight = FontWeight.Medium, color = Ds.Sub)
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+                Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
                     Text("Total", fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                    Text(rupees(t.total), fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                    Text(pieces(t.pcs), fontSize = 34.sp, fontWeight = FontWeight.Bold)
                 }
 
                 Row(Modifier.padding(top = 10.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

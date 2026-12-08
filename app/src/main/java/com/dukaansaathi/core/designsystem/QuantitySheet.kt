@@ -27,7 +27,6 @@ import com.dukaansaathi.core.model.PCS_PER_BUNDLE
 import com.dukaansaathi.core.model.PCS_PER_PETI
 import com.dukaansaathi.core.model.Product
 import com.dukaansaathi.core.model.Qty
-import com.dukaansaathi.domain.pricing.rupees
 import com.dukaansaathi.ui.theme.Ds
 import com.dukaansaathi.ui.theme.Yatra
 
@@ -51,11 +50,7 @@ fun QuantitySheet(product: Product, qty: Qty, onChange: (Qty) -> Unit, onDismiss
                 ProductArt(product.art, Modifier.size(64.dp))
                 Column {
                     Text(product.name, fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp)
-                    Text(
-                        "${product.size}, ${rupees(product.bundlePrice)} a bundle of $PCS_PER_BUNDLE",
-                        fontSize = 18.sp,
-                        color = Ds.Sub,
-                    )
+                    Text("${product.size}, bundle of $PCS_PER_BUNDLE", fontSize = 18.sp, color = Ds.Sub)
                 }
             }
             HorizontalDivider(color = Ds.Line)
@@ -63,7 +58,6 @@ fun QuantitySheet(product: Product, qty: Qty, onChange: (Qty) -> Unit, onDismiss
             UnitRow(
                 title = "Peti",
                 note = "$BUNDLES_PER_PETI bundles, $PCS_PER_PETI pcs",
-                price = rupees(product.petiPrice),
                 count = qty.peti,
                 product = product,
                 onCount = { onChange(qty.copy(peti = it.coerceAtLeast(0))) },
@@ -71,7 +65,6 @@ fun QuantitySheet(product: Product, qty: Qty, onChange: (Qty) -> Unit, onDismiss
             UnitRow(
                 title = "Bundle",
                 note = "$PCS_PER_BUNDLE pcs",
-                price = rupees(product.bundlePrice),
                 count = qty.bundle,
                 product = product,
                 onCount = { onChange(qty.copy(bundle = it.coerceAtLeast(0))) },
@@ -88,14 +81,12 @@ fun QuantitySheet(product: Product, qty: Qty, onChange: (Qty) -> Unit, onDismiss
                     Text("Total", fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                     Text("${product.pcs(qty)} pcs", fontFamily = Yatra, fontSize = 38.sp, lineHeight = 42.sp)
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(
-                        if (qty.isEmpty) "Nothing added yet" else qty.label(),
-                        fontSize = 18.sp,
-                        color = Ds.Sub,
-                    )
-                    Text(rupees(product.bundlePrice * product.bundles(qty)), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                }
+                Text(
+                    if (qty.isEmpty) "Nothing added yet" else qty.label(),
+                    Modifier.padding(top = 4.dp),
+                    fontSize = 18.sp,
+                    color = Ds.Sub,
+                )
             }
 
             PrimaryButton("Done", onDismiss, height = 62.dp)
@@ -104,11 +95,11 @@ fun QuantitySheet(product: Product, qty: Qty, onChange: (Qty) -> Unit, onDismiss
 }
 
 @Composable
-private fun UnitRow(title: String, note: String, price: String, count: Int, product: Product, onCount: (Int) -> Unit) {
+private fun UnitRow(title: String, note: String, count: Int, product: Product, onCount: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text("$note, $price", fontSize = 17.sp, color = Ds.Sub, lineHeight = 22.sp)
+            Text(note, fontSize = 17.sp, color = Ds.Sub, lineHeight = 22.sp)
         }
         Stepper(count, product.name, title.lowercase(), onCount)
     }

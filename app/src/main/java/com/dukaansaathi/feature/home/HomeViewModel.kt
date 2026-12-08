@@ -1,7 +1,7 @@
 package com.dukaansaathi.feature.home
 
 import androidx.lifecycle.ViewModel
-import com.dukaansaathi.domain.pricing.priceItems
+import com.dukaansaathi.domain.cart.totalsOf
 import com.dukaansaathi.domain.repository.ApiError
 import com.dukaansaathi.domain.repository.DukaanRepository
 import org.orbitmvi.orbit.OrbitContainerHost
@@ -18,7 +18,7 @@ class HomeViewModel(private val repository: DukaanRepository) : ViewModel(), Orb
             distributor = distributor,
             distributors = repository.distributors(),
             activeOrder = history.firstOrNull { it.status.isOpen },
-            lastOrder = priceItems(repository.lastOrder(), repository.products()),
+            lastOrder = totalsOf(repository.lastOrder(), repository.products()),
             history = history,
             loading = loading,
             error = error,

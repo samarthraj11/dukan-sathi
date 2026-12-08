@@ -2,7 +2,7 @@ package com.dukaansaathi.feature.home
 
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
-import com.dukaansaathi.domain.pricing.rupees
+import com.dukaansaathi.domain.cart.pieces
 import com.dukaansaathi.ui.theme.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -156,7 +156,7 @@ fun HomeScreen(vm: HomeViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> 
             ) {
                 Column {
                     Text("Order again", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-                    Text("${last.pcs} pcs, ${rupees(last.total)}", color = Color.White.copy(alpha = 0.9f), fontSize = 18.sp)
+                    Text(pieces(last.pcs), color = Color.White.copy(alpha = 0.9f), fontSize = 18.sp)
                 }
                 Icon(Icons.Rounded.Repeat, null, Modifier.size(34.dp), tint = Color.White)
             }
@@ -178,7 +178,7 @@ fun HomeScreen(vm: HomeViewModel, onTab: (Tab) -> Unit, onAddDistributor: () -> 
                             Text(if (o.date == "Today") "today" else o.date, fontSize = 17.sp, color = Ds.Sub)
                         }
                         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(rupees(o.amount), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                            Text(pieces(o.pcs), fontSize = 22.sp, fontWeight = FontWeight.Bold)
                             StatusTag(o.status)
                         }
                     }

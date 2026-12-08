@@ -23,8 +23,8 @@ data class OrdersState(
             }.timeInMillis
             return orders.filter { it.placedAt >= start && !it.status.isDropped }
         }
-    val monthTotal: Int get() = thisMonth.sumOf { it.amount }
+    val monthPcs: Int get() = thisMonth.sumOf { it.pcs }
     val perDistributor: List<Pair<Distributor, Int>>
-        get() = active.map { d -> d to thisMonth.filter { it.distributorId == d.id }.sumOf { it.amount } }.filter { it.second > 0 }
+        get() = active.map { d -> d to thisMonth.filter { it.distributorId == d.id }.sumOf { it.pcs } }.filter { it.second > 0 }
     val shown: List<Order> get() = orders.filter { filter == ALL_DISTRIBUTORS || it.distributorId == filter }
 }

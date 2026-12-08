@@ -2,7 +2,7 @@ package com.dukaansaathi.feature.catalogue
 
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
-import com.dukaansaathi.domain.pricing.rupees
+import com.dukaansaathi.domain.cart.pieces
 import com.dukaansaathi.ui.theme.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -146,10 +146,6 @@ fun CatalogueScreen(vm: CatalogueViewModel, onTab: (Tab) -> Unit, onAddDistribut
                                 fontWeight = FontWeight.Bold,
                                 lineHeight = 24.sp,
                             )
-                            Row(verticalAlignment = Alignment.Bottom) {
-                                Text(rupees(p.bundlePrice), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                                Text(" / bundle", fontSize = 17.sp, color = Ds.Sub, modifier = Modifier.padding(bottom = 2.dp))
-                            }
                             Row(Modifier.heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 when (p.stock) {
                                     Stock.In -> Box(Modifier.size(10.dp).clip(CircleShape).background(Ds.Green))
@@ -214,8 +210,7 @@ fun CatalogueScreen(vm: CatalogueViewModel, onTab: (Tab) -> Unit, onAddDistribut
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column {
-                        Text("${totals.pcs} pcs", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-                        Text(rupees(totals.subtotal), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                        Text(pieces(totals.pcs), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     }
                     Box(
                         Modifier

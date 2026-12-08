@@ -16,7 +16,7 @@ import com.dukaansaathi.data.remote.textOrNull
 import com.dukaansaathi.data.remote.toItems
 import com.dukaansaathi.data.remote.toOrder
 import com.dukaansaathi.data.remote.toProduct
-import com.dukaansaathi.domain.pricing.priceItems
+import com.dukaansaathi.domain.cart.totalsOf
 import com.dukaansaathi.domain.repository.ApiError
 import com.dukaansaathi.domain.repository.DukaanRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -186,7 +186,7 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
         return cart.filterKeys { it.startsWith(prefix) }.mapKeys { it.key.removePrefix(prefix) }
     }
 
-    override fun totals(): Totals = priceItems(cartItems(), products)
+    override fun totals(): Totals = totalsOf(cartItems(), products)
 
     override fun orders() = orders
     override fun order(id: String) = orders.firstOrNull { it.id == id }
