@@ -72,6 +72,11 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
         forget()
     }
 
+    override suspend fun deleteAccount(pin: String) {
+        signedIn { api.delete("/api/me", JSONObject().put("pin", pin)) }
+        forget()
+    }
+
     private fun forget() {
         session.clear()
         distributors = emptyList()

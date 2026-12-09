@@ -1,5 +1,16 @@
 package com.dukaansaathi.feature.account
 
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.clickable
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
 import com.dukaansaathi.ui.theme.*
@@ -34,6 +45,7 @@ import androidx.compose.ui.unit.sp
 fun AccountScreen(vm: AccountViewModel, onLogout: () -> Unit) {
     val state by vm.collectAsState()
     vm.collectSideEffect { if (it is AccountSideEffect.LoggedOut) onLogout() }
+    if (state.deleteOpen) DeleteSheet(state, vm)
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier
@@ -71,6 +83,50 @@ fun AccountScreen(vm: AccountViewModel, onLogout: () -> Unit) {
             Text("Ledger, payments and returns are coming soon.", fontSize = 19.sp, color = Ds.Sub)
             Spacer(Modifier.weight(1f))
             OutlineButton("Log out", vm::logOut)
+            Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = vm::openDelete), contentAlignment = Alignment.Center) {
+                Text("Delete account", color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DeleteSheet(state: AccountState, vm: AccountViewModel) {
+    ModalBottomSheet(
+        onDismissRequest = vm::closeDelete,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Color.White,
+        shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
+    ) {
+        Column(
+            Modifier
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text("Delete your account?", fontFamily = Yatra, fontSize = 30.sp, lineHeight = 34.sp)
+            Text(
+                "This removes your number, name and PIN for good. Orders that are still open are cancelled. Enter your PIN to confirm.",
+                fontSize = 20.sp,
+                color = Ds.Sub,
+                lineHeight = 28.sp,
+            )
+            PinBlanks(state.pin)
+            if (state.deleteError.isNotEmpty()) {
+                Text(state.deleteError, color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
+            }
+            PrimaryButton(
+                "Delete account",
+                onClick = vm::confirmDelete,
+                enabled = state.pin.length == PIN_LENGTH,
+                loading = state.deleting,
+                height = 62.dp,
+                color = Ds.Stamp,
+            )
+            OutlineButton("Keep my account", vm::closeDelete)
+            Keypad(vm::onKey)
         }
     }
 }

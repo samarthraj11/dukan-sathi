@@ -175,6 +175,7 @@ fun PrimaryButton(
     height: Dp = 64.dp,
     fontSize: TextUnit = 24.sp,
     loading: Boolean = false,
+    color: Color = Ds.Primary,
 ) {
     Button(
         onClick = onClick,
@@ -182,10 +183,10 @@ fun PrimaryButton(
         enabled = enabled && !loading,
         shape = RoundedCornerShape(10.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Ds.Primary,
+            containerColor = color,
             contentColor = Color.White,
             // Full colour while working, faded only when there is nothing to do yet.
-            disabledContainerColor = if (loading) Ds.Primary else Ds.Primary.copy(alpha = 0.4f),
+            disabledContainerColor = if (loading) color else color.copy(alpha = 0.4f),
             disabledContentColor = Color.White,
         ),
     ) {

@@ -21,6 +21,9 @@ interface DukaanRepository {
     /** [shopName] is saved only when the account is new; it may be empty. */
     suspend fun signIn(phone: String, pin: String, returning: Boolean, shopName: String)
     suspend fun signOut()
+
+    /** Removes this shop's account for good, after checking its PIN. Open orders are cancelled. */
+    suspend fun deleteAccount(pin: String)
     fun isSignedIn(): Boolean
     fun phone(): String
     fun shopName(): String
