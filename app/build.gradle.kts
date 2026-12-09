@@ -13,8 +13,8 @@ val localProperties = Properties().apply {
 }
 // Debug reaches the server on your computer through `adb reverse tcp:8080 tcp:8080`.
 val debugApiUrl = localProperties.getProperty("apiUrl", "http://localhost:8080")
-// Placeholder until the backend is hosted.
-val releaseApiUrl = localProperties.getProperty("releaseApiUrl", "https://api.invalid")
+// The hosted backend on Render.
+val releaseApiUrl = localProperties.getProperty("releaseApiUrl", "https://dukan-sathi-backend.onrender.com")
 
 android {
     namespace = "com.dukaansaathi"
