@@ -6,4 +6,7 @@ data class PinState(
     val pin: String = "",
     val error: String = "",
     val busy: Boolean = false,
+    // A new shop types its PIN twice: [confirming] is the second time, and [first] what it typed the first.
+    val confirming: Boolean = false,
+    val first: String = "",
 )

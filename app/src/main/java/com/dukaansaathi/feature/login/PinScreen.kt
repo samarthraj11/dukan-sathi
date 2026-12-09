@@ -1,5 +1,7 @@
 package com.dukaansaathi.feature.login
 
+import androidx.compose.runtime.key
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.imePadding
@@ -50,6 +52,8 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onForgot: () -> Unit, onSign
     val error = state.error
     val returning = state.returning
 
+    BackHandler(enabled = state.confirming) { vm.backToFirst() }
+
     Column(
         Modifier
             .fillMaxSize()
@@ -64,13 +68,15 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onForgot: () -> Unit, onSign
                 .padding(start = 24.dp, end = 24.dp, top = 12.dp),
         ) {
             Box(
-                Modifier.size(52.dp).clickable(onClick = onBack),
+                Modifier.size(52.dp).clickable { if (state.confirming) vm.backToFirst() else onBack() },
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", Modifier.size(32.dp)) }
 
-            Text(if (returning) "Welcome back" else "Create your PIN", Modifier.padding(top = 4.dp), fontFamily = Yatra, fontSize = 42.sp, lineHeight = 46.sp)
+            Text(if (returning) "Welcome back" else if (state.confirming) "Confirm your PIN" else "Create your PIN", Modifier.padding(top = 4.dp), fontFamily = Yatra, fontSize = 42.sp, lineHeight = 46.sp)
             Text(
-                if (returning) "Enter your 4-digit PIN." else "Pick 4 digits you will remember. You will enter it every time you open the app.",
+                if (returning) "Enter your 4-digit PIN."
+            else if (state.confirming) "Type the same 4 digits again."
+            else "Pick 4 digits you will remember. You will enter it every time you open the app.",
                 Modifier.padding(top = 8.dp),
                 fontSize = 22.sp,
                 color = Ds.Sub,
@@ -96,7 +102,8 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onForgot: () -> Unit, onSign
                 }
             }
 
-            PinInput(pin, vm::setPin, Modifier.padding(top = 28.dp))
+            // A fresh input for the confirm step, so the keyboard stays up and starts empty.
+            key(state.confirming) { PinInput(pin, vm::setPin, Modifier.padding(top = 28.dp)) }
 
             if (error.isNotEmpty()) {
                 Text(error, Modifier.padding(top = 12.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
@@ -113,7 +120,7 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onForgot: () -> Unit, onSign
         }
 
         PrimaryButton(
-            if (returning) "Login" else "Set PIN and continue",
+            if (returning) "Login" else if (state.confirming) "Set PIN and continue" else "Next",
             onClick = vm::submit,
             enabled = pin.length == PIN_LENGTH,
             loading = state.busy,

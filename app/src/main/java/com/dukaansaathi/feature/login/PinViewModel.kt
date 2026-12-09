@@ -20,8 +20,19 @@ class PinViewModel(
         reduce { state.copy(pin = pin, error = "") }
     }
 
+    /** Back from the "confirm" step to choosing the PIN again. */
+    fun backToFirst() = intent { reduce { state.copy(confirming = false, first = "", pin = "", error = "") } }
+
     fun submit() = intent {
         if (state.busy || state.pin.length < PIN_LENGTH) return@intent
+        if (!state.returning && !state.confirming) {
+            reduce { state.copy(confirming = true, first = state.pin, pin = "", error = "") }
+            return@intent
+        }
+        if (!state.returning && state.pin != state.first) {
+            reduce { state.copy(confirming = false, first = "", pin = "", error = "The two PINs were different. Choose your PIN again.") }
+            return@intent
+        }
         reduce { state.copy(busy = true, error = "") }
         try {
             repository.signIn(phone, state.pin, state.returning, name)
