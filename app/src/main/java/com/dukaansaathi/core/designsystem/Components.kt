@@ -1,5 +1,7 @@
 package com.dukaansaathi.core.designsystem
 
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.TextStyle
@@ -328,9 +330,9 @@ fun BottomNav(current: Tab, onSelect: (Tab) -> Unit) {
 
 const val PIN_LENGTH = 4
 
-/** One writing line per digit (a PIN has 4, a reset code 6); a dot appears on each digit entered. */
+/** One writing line per digit (a PIN has 4, a reset code 6); a dot, or the digit when [reveal], appears on each one entered. */
 @Composable
-fun PinBlanks(value: String, length: Int = PIN_LENGTH) {
+fun PinBlanks(value: String, length: Int = PIN_LENGTH, reveal: Boolean = false) {
     val blink = rememberInfiniteTransition(label = "cursor").animateFloat(
         initialValue = 1f,
         targetValue = 0f,
@@ -356,7 +358,8 @@ fun PinBlanks(value: String, length: Int = PIN_LENGTH) {
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                if (filled) Box(Modifier.size(20.dp).clip(CircleShape).background(Ds.Ink))
+                if (filled && reveal) Text(value[i].toString(), fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                else if (filled) Box(Modifier.size(20.dp).clip(CircleShape).background(Ds.Ink))
                 else if (i == value.length) Box(
                     Modifier.width(2.5.dp).height(30.dp).graphicsLayer { alpha = blink.value }.background(Ds.Primary),
                 )
@@ -376,23 +379,36 @@ fun PinInput(value: String, onChange: (String) -> Unit, modifier: Modifier = Mod
     var text by remember { mutableStateOf(value) }
     LaunchedEffect(value) { if (value.isEmpty()) text = "" }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    Box(modifier) {
-        PinBlanks(text, length)
-        BasicTextField(
-            value = text,
-            onValueChange = { typed ->
-                val clean = typed.filter(Char::isDigit).take(length)
-                if (clean != text) {
-                    text = clean
-                    onChange(clean)
-                }
-            },
-            modifier = Modifier.matchParentSize().focusRequester(focus).semantics { password(); contentDescription = "PIN" },
-            singleLine = true,
-            textStyle = TextStyle(color = Color.Transparent),
-            cursorBrush = SolidColor(Color.Transparent),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
-        )
+    var reveal by remember { mutableStateOf(false) }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) {
+            PinBlanks(text, length, reveal)
+            BasicTextField(
+                value = text,
+                onValueChange = { typed ->
+                    val clean = typed.filter(Char::isDigit).take(length)
+                    if (clean != text) {
+                        text = clean
+                        onChange(clean)
+                    }
+                },
+                modifier = Modifier.matchParentSize().focusRequester(focus).semantics { password(); contentDescription = "PIN" },
+                singleLine = true,
+                textStyle = TextStyle(color = Color.Transparent),
+                cursorBrush = SolidColor(Color.Transparent),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
+            )
+        }
+        Box(
+            Modifier
+                .padding(start = 8.dp)
+                .size(48.dp)
+                .clickable { reveal = !reveal }
+                .semantics { contentDescription = if (reveal) "Hide digits" else "Show digits" },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(if (reveal) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, null, Modifier.size(30.dp), tint = Ds.Sub)
+        }
     }
 }
 
