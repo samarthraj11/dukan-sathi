@@ -52,10 +52,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -> Unit, onOpenOrder: (String) -> Unit) {
+fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenOrder: (String) -> Unit) {
     val state by vm.collectAsState()
     LaunchedEffect(Unit) { vm.refresh() }
-    vm.collectSideEffect { if (it is HomeSideEffect.OpenCart) onOpenCart() }
     var sheetOpen by remember { mutableStateOf(false) }
     val distributor = state.distributor
     if (distributor == null) {
@@ -65,7 +64,6 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
         return
     }
     val active = state.activeOrder
-    val last = state.lastOrder
 
     Column(Modifier.fillMaxSize()) {
         // Header band: who I am, who I order from, and where my order is.
@@ -141,25 +139,6 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             if (state.error.isNotEmpty()) ErrorBar(state.error, vm::refresh)
-            val againEnabled = last.pcs > 0
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 76.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(if (againEnabled) Ds.Primary else Ds.Soft)
-                    .clickable(enabled = againEnabled, onClick = vm::orderAgain)
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column {
-                    Text("Order again", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-                    Text(pieces(last.pcs), color = Color.White.copy(alpha = 0.9f), fontSize = 18.sp)
-                }
-                Icon(Icons.Rounded.Repeat, null, Modifier.size(34.dp), tint = Color.White)
-            }
-
             Column {
                 Text("Order history", fontFamily = Yatra, fontSize = 26.sp, modifier = Modifier.padding(bottom = 4.dp))
                 if (state.history.isEmpty()) {

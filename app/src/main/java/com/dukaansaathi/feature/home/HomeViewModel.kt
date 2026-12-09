@@ -1,14 +1,13 @@
 package com.dukaansaathi.feature.home
 
 import androidx.lifecycle.ViewModel
-import com.dukaansaathi.domain.cart.totalsOf
 import com.dukaansaathi.domain.repository.ApiError
 import com.dukaansaathi.domain.repository.DukaanRepository
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
-class HomeViewModel(private val repository: DukaanRepository) : ViewModel(), OrbitContainerHost<HomeState, HomeState, HomeSideEffect> {
-    override val container = orbitContainer<HomeState, HomeSideEffect>(buildState(loading = repository.selectedDistributor() == null))
+class HomeViewModel(private val repository: DukaanRepository) : ViewModel(), OrbitContainerHost<HomeState, HomeState, Nothing> {
+    override val container = orbitContainer<HomeState, Nothing>(buildState(loading = repository.selectedDistributor() == null))
 
     private fun buildState(loading: Boolean = false, error: String = ""): HomeState {
         val distributor = repository.selectedDistributor()
@@ -18,7 +17,6 @@ class HomeViewModel(private val repository: DukaanRepository) : ViewModel(), Orb
             distributor = distributor,
             distributors = repository.distributors(),
             activeOrder = history.firstOrNull { it.status.isOpen },
-            lastOrder = totalsOf(repository.lastOrder(), repository.products()),
             history = history,
             loading = loading,
             error = error,
@@ -29,7 +27,7 @@ class HomeViewModel(private val repository: DukaanRepository) : ViewModel(), Orb
 
     fun selectDistributor(id: String) = intent { load { repository.selectDistributor(id) } }
 
-    private suspend fun org.orbitmvi.orbit.syntax.Syntax<HomeState, HomeSideEffect>.load(fetch: suspend () -> Unit) {
+    private suspend fun org.orbitmvi.orbit.syntax.Syntax<HomeState, Nothing>.load(fetch: suspend () -> Unit) {
         reduce { buildState(loading = true) }
         try {
             fetch()
@@ -37,10 +35,5 @@ class HomeViewModel(private val repository: DukaanRepository) : ViewModel(), Orb
         } catch (e: ApiError) {
             reduce { buildState(error = e.message) }
         }
-    }
-
-    fun orderAgain() = intent {
-        repository.replaceCart(repository.lastOrder())
-        postSideEffect(HomeSideEffect.OpenCart)
     }
 }
