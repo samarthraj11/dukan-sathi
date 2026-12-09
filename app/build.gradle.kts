@@ -11,10 +11,11 @@ plugins {
 val localProperties = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
 }
-// Debug reaches the server on your computer through `adb reverse tcp:8080 tcp:8080`.
-val debugApiUrl = localProperties.getProperty("apiUrl", "http://localhost:8080")
-// The hosted backend on Render.
-val releaseApiUrl = localProperties.getProperty("releaseApiUrl", "https://dukan-sathi-backend.onrender.com")
+// Both builds use the hosted backend on Render. To test against the backend on your computer instead, put
+// apiUrl=http://localhost:8080 in local.properties: the debug build then forwards the port with adb by itself.
+val hostedApiUrl = "https://dukan-sathi-backend.onrender.com"
+val debugApiUrl = localProperties.getProperty("apiUrl", hostedApiUrl)
+val releaseApiUrl = localProperties.getProperty("releaseApiUrl", hostedApiUrl)
 
 android {
     namespace = "com.dukaansaathi"
