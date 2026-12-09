@@ -70,23 +70,20 @@ fun QuantitySheet(product: Product, qty: Qty, onChange: (Qty) -> Unit, onDismiss
                 onCount = { onChange(qty.copy(bundle = it.coerceAtLeast(0))) },
             )
 
-            Column(
+            Row(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
                     .background(Ds.GoldTint)
-                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                    .padding(horizontal = 18.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+                Column {
                     Text("Total", fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                    Text("${product.pcs(qty)} pcs", fontFamily = Yatra, fontSize = 38.sp, lineHeight = 42.sp)
+                    Text(if (qty.isEmpty) "Nothing added yet" else qty.label(), fontSize = 18.sp, color = Ds.Sub)
                 }
-                Text(
-                    if (qty.isEmpty) "Nothing added yet" else qty.label(),
-                    Modifier.padding(top = 4.dp),
-                    fontSize = 18.sp,
-                    color = Ds.Sub,
-                )
+                Text("${product.pcs(qty)} pcs", fontFamily = Yatra, fontSize = 34.sp, lineHeight = 38.sp)
             }
 
             PrimaryButton("Done", onDismiss, height = 62.dp)
