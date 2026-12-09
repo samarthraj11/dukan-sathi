@@ -1,0 +1,107 @@
+package com.dukaansaathi.feature.resetpin
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.dukaansaathi.core.designsystem.PIN_LENGTH
+import com.dukaansaathi.core.designsystem.PinInput
+import com.dukaansaathi.core.designsystem.PrimaryButton
+import com.dukaansaathi.ui.theme.Ds
+import com.dukaansaathi.ui.theme.Yatra
+import org.orbitmvi.orbit.compose.collectAsState
+import org.orbitmvi.orbit.compose.collectSideEffect
+
+private fun prettyPhone(p: String) = "+91 ${p.take(5)} ${p.drop(5)}"
+
+@Composable
+fun ResetPinScreen(vm: ResetPinViewModel, onBack: () -> Unit, onSignedIn: () -> Unit) {
+    val state by vm.collectAsState()
+    vm.collectSideEffect { if (it is ResetPinSideEffect.SignedIn) onSignedIn() }
+    val onCodeStep = state.step == ResetStep.Code
+    BackHandler(enabled = !onCodeStep) { vm.backToCode() }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding(),
+    ) {
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, end = 24.dp, top = 12.dp),
+        ) {
+            Box(
+                Modifier.size(52.dp).clickable { if (onCodeStep) onBack() else vm.backToCode() },
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", Modifier.size(32.dp)) }
+
+            Text(if (onCodeStep) "Reset your PIN" else "Choose a new PIN", Modifier.padding(top = 4.dp), fontFamily = Yatra, fontSize = 42.sp, lineHeight = 46.sp)
+            Text(
+                if (onCodeStep) "Ask a distributor you have added for a reset code, then type its $RESET_CODE_LENGTH digits here."
+                else "Pick $PIN_LENGTH digits you will remember. You will use them to log in.",
+                Modifier.padding(top = 8.dp),
+                fontSize = 22.sp,
+                color = Ds.Sub,
+                lineHeight = 31.sp,
+            )
+
+            Row(
+                Modifier
+                    .padding(top = 16.dp)
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .drawBehind { drawRect(Ds.Ink, Offset(0f, size.height - 2.dp.toPx()), Size(size.width, 2.dp.toPx())) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) { Text(prettyPhone(state.phone), fontSize = 24.sp, fontWeight = FontWeight.Bold) }
+
+            // A fresh input per step, so the keyboard stays up and starts empty.
+            key(state.step) {
+                if (onCodeStep) PinInput(state.code, vm::setCode, Modifier.padding(top = 28.dp), length = RESET_CODE_LENGTH)
+                else PinInput(state.pin, vm::setPin, Modifier.padding(top = 28.dp))
+            }
+
+            if (state.error.isNotEmpty()) {
+                Text(state.error, Modifier.padding(top = 12.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
+            }
+        }
+
+        PrimaryButton(
+            if (onCodeStep) "Next" else "Set new PIN and log in",
+            onClick = { if (onCodeStep) vm.next() else vm.submit() },
+            enabled = if (onCodeStep) state.code.length == RESET_CODE_LENGTH else state.pin.length == PIN_LENGTH,
+            loading = state.busy,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 20.dp),
+            height = 62.dp,
+        )
+    }
+}

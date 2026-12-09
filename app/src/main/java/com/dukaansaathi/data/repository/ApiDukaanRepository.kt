@@ -52,6 +52,15 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
         val path = if (returning) "/api/auth/login" else "/api/auth/register"
         val body = JSONObject().put("phone", phone).put("pin", pin)
         if (!returning && shopName.isNotEmpty()) body.put("shopName", shopName)
+        startSession(path, body, phone)
+    }
+
+    override suspend fun resetPin(phone: String, code: String, pin: String) {
+        forget()
+        startSession("/api/auth/reset-pin", JSONObject().put("phone", phone).put("code", code).put("pin", pin), phone)
+    }
+
+    private suspend fun startSession(path: String, body: JSONObject, phone: String) {
         val reply = JSONObject(api.post(path, body))
         val user = reply.getJSONObject("user")
         session.token = reply.getString("token")

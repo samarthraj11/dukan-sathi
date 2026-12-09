@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.sp
 private fun prettyPhone(p: String) = "+91 ${p.take(5)} ${p.drop(5)}"
 
 @Composable
-fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onSignedIn: () -> Unit) {
+fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onForgot: () -> Unit, onSignedIn: () -> Unit) {
     val state by vm.collectAsState()
     vm.collectSideEffect { if (it is PinSideEffect.SignedIn) onSignedIn() }
     val pin = state.pin
@@ -104,10 +104,10 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onSignedIn: () -> Unit) {
 
             if (returning) {
                 Column(Modifier.padding(top = 14.dp)) {
-                    Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+                    Box(Modifier.heightIn(min = 48.dp).clickable(onClick = onForgot), contentAlignment = Alignment.CenterStart) {
                         Text("Forgot PIN?", color = Ds.Primary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
                     }
-                    Text("Ask your distributor to reset it.", fontSize = 18.sp, color = Ds.Sub)
+                    Text("Your distributor can give you a reset code.", fontSize = 18.sp, color = Ds.Sub)
                 }
             }
         }

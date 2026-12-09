@@ -90,6 +90,7 @@ dependencies {
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.orbit.compose)
     implementation(libs.orbit.viewmodel)
+    implementation(libs.play.services.auth)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

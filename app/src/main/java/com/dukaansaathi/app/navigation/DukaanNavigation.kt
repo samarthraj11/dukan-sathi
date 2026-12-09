@@ -42,6 +42,8 @@ import com.dukaansaathi.feature.login.PhoneViewModel
 import com.dukaansaathi.feature.login.PinScreen
 import com.dukaansaathi.feature.login.PinViewModel
 import com.dukaansaathi.feature.orders.OrdersScreen
+import com.dukaansaathi.feature.resetpin.ResetPinScreen
+import com.dukaansaathi.feature.resetpin.ResetPinViewModel
 import com.dukaansaathi.feature.orders.OrdersViewModel
 import com.dukaansaathi.feature.placed.OrderPlacedScreen
 import com.dukaansaathi.feature.placed.OrderPlacedViewModel
@@ -56,6 +58,7 @@ private fun tabSlide(direction: Int): ContentTransform =
 
 private data object LoginRoute
 private data class PinRoute(val phone: String, val returning: Boolean, val name: String)
+private data class ResetPinRoute(val phone: String)
 private data object HomeRoute
 private data object CatalogueRoute
 private data object OrdersRoute
@@ -131,9 +134,13 @@ fun DukaanApp() {
                 }
                 entry<PinRoute> { route ->
                     val vm = viewModel(key = "pin-${route.phone}-${route.returning}-${route.name}") { PinViewModel(route.phone, route.returning, route.name, repository) }
-                    PinScreen(vm, onBack = ::back, onSignedIn = { reset(HomeRoute) })
+                    PinScreen(vm, onBack = ::back, onForgot = { open(ResetPinRoute(route.phone)) }, onSignedIn = { reset(HomeRoute) })
                 }
-                entry<HomeRoute> {
+                entry<ResetPinRoute> { route ->
+                val vm = viewModel(key = "reset-${route.phone}") { ResetPinViewModel(route.phone, repository) }
+                ResetPinScreen(vm, onBack = ::back, onSignedIn = { reset(HomeRoute) })
+            }
+            entry<HomeRoute> {
                     val vm = viewModel { HomeViewModel(repository) }
                     HomeScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onOpenCart = { open(CartRoute) })
                 }

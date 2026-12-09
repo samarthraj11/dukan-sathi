@@ -2,6 +2,8 @@ package com.dukaansaathi.feature.login
 
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
+import com.dukaansaathi.core.phone.rememberPhoneNumberHint
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.dukaansaathi.ui.theme.*
 import androidx.compose.runtime.getValue
 import org.orbitmvi.orbit.compose.collectAsState
@@ -62,6 +64,13 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String) -> Uni
     vm.collectSideEffect { if (it is PhoneSideEffect.OpenPin) onContinue(it.phone, it.returning, it.name) }
     var lang by remember { mutableStateOf(Lang.English) }
     val ready = state.ready
+    val pickNumber = rememberPhoneNumberHint(vm::setPhone)
+    // Offered once when the screen opens; typing the number instead is always possible.
+    var offered by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!offered && state.phone.isEmpty()) pickNumber()
+        offered = true
+    }
     val scroll = rememberScrollState()
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     // maxValue grows as the keyboard rises, so the number field slides up with it.

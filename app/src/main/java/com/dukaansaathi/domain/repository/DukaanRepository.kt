@@ -22,6 +22,9 @@ interface DukaanRepository {
     suspend fun signIn(phone: String, pin: String, returning: Boolean, shopName: String)
     suspend fun signOut()
 
+    /** Sets a new PIN with the one-time [code] a distributor read out, and signs in. */
+    suspend fun resetPin(phone: String, code: String, pin: String)
+
     /** Removes this shop's account for good, after checking its PIN. Open orders are cancelled. */
     suspend fun deleteAccount(pin: String)
     fun isSignedIn(): Boolean

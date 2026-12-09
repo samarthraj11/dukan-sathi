@@ -328,9 +328,9 @@ fun BottomNav(current: Tab, onSelect: (Tab) -> Unit) {
 
 const val PIN_LENGTH = 4
 
-/** One writing line per digit; a dot appears on each digit entered. */
+/** One writing line per digit (a PIN has 4, a reset code 6); a dot appears on each digit entered. */
 @Composable
-fun PinBlanks(value: String) {
+fun PinBlanks(value: String, length: Int = PIN_LENGTH) {
     val blink = rememberInfiniteTransition(label = "cursor").animateFloat(
         initialValue = 1f,
         targetValue = 0f,
@@ -340,10 +340,10 @@ fun PinBlanks(value: String) {
     Row(
         Modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "${value.length} of $PIN_LENGTH digits entered" },
+            .semantics { contentDescription = "${value.length} of $length digits entered" },
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        repeat(PIN_LENGTH) { i ->
+        repeat(length) { i ->
             val filled = i < value.length
             val lineColor = if (filled) Ds.Ink else Color(0xFF8E8E8E)
             Box(
@@ -370,18 +370,18 @@ fun PinBlanks(value: String) {
  * the boxes, so tapping them brings the keyboard back. The view model empties [value] after a wrong PIN.
  */
 @Composable
-fun PinInput(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+fun PinInput(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, length: Int = PIN_LENGTH) {
     val focus = remember { FocusRequester() }
     // Held here so every key press shows at once; the view model answers a frame late.
     var text by remember { mutableStateOf(value) }
     LaunchedEffect(value) { if (value.isEmpty()) text = "" }
     LaunchedEffect(Unit) { focus.requestFocus() }
     Box(modifier) {
-        PinBlanks(text)
+        PinBlanks(text, length)
         BasicTextField(
             value = text,
             onValueChange = { typed ->
-                val clean = typed.filter(Char::isDigit).take(PIN_LENGTH)
+                val clean = typed.filter(Char::isDigit).take(length)
                 if (clean != text) {
                     text = clean
                     onChange(clean)
