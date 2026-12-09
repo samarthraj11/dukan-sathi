@@ -1,5 +1,6 @@
 package com.dukaansaathi.domain.repository
 
+import com.dukaansaathi.core.model.OrderDetail
 import com.dukaansaathi.core.model.Distributor
 import com.dukaansaathi.core.model.FoundDistributor
 import com.dukaansaathi.core.model.Order
@@ -58,6 +59,9 @@ interface DukaanRepository {
     // Orders from every distributor
     fun orders(): List<Order>
     fun order(id: String): Order?
+
+    /** What is in an order and how far it has got. */
+    suspend fun orderDetail(id: String): OrderDetail
 
     /** Returns null when the cart is empty. */
     suspend fun placeOrder(): Order?

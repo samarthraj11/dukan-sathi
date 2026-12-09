@@ -46,10 +46,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private enum class StepState { Done, Now, Todo }
-
-private data class Step(val name: String, val note: String, val state: StepState)
-
 @Composable
 fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
     val state by vm.collectAsState()
@@ -57,11 +53,11 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
     val distributor = state.distributor ?: return
     val placedAt = SimpleDateFormat("h:mm a", Locale.ENGLISH).format(Date(order.placedAt)).uppercase()
     val steps = listOf(
-        Step("Placed", placedAt, StepState.Done),
-        Step("Confirmed", "Waiting", StepState.Now),
-        Step("Packed", "", StepState.Todo),
-        Step("On the way", "", StepState.Todo),
-        Step("Delivered", "", StepState.Todo),
+        TimelineStep("Placed", placedAt, StepState.Done),
+        TimelineStep("Confirmed", "Waiting", StepState.Now),
+        TimelineStep("Packed", "", StepState.Todo),
+        TimelineStep("On the way", "", StepState.Todo),
+        TimelineStep("Delivered", "", StepState.Todo),
     )
 
     Column(Modifier.fillMaxSize()) {
@@ -98,44 +94,7 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
         ) { Icon(Icons.Rounded.Close, null, Modifier.size(30.dp), tint = Color.White) }
         }
 
-        Column(Modifier.weight(1f).padding(start = 24.dp, end = 24.dp, top = 22.dp)) {
-            steps.forEachIndexed { i, step ->
-                val last = i == steps.lastIndex
-                Row(
-                    Modifier.height(IntrinsicSize.Min).heightIn(min = if (last) 0.dp else 60.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Column(Modifier.width(30.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        StepNode(step.state)
-                        if (!last) {
-                            Box(
-                                Modifier
-                                    .weight(1f)
-                                    .width(4.dp)
-                                    .background(if (step.state == StepState.Done) Ds.Green else Ds.Line),
-                            )
-                        }
-                    }
-                    Column(Modifier.padding(bottom = 10.dp)) {
-                        Text(
-                            step.name,
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (step.state == StepState.Todo) Ds.Sub else Ds.Ink,
-                            lineHeight = 26.sp,
-                        )
-                        if (step.note.isNotEmpty()) {
-                            Text(
-                                step.note,
-                                fontSize = 18.sp,
-                                fontWeight = if (step.state == StepState.Now) FontWeight.SemiBold else FontWeight.Normal,
-                                color = if (step.state == StepState.Now) Ds.AmberText else Ds.Sub,
-                            )
-                        }
-                    }
-                }
-            }
-        }
+        OrderTimeline(steps, Modifier.weight(1f).padding(start = 24.dp, end = 24.dp, top = 22.dp))
 
         Column(
             Modifier.navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
@@ -144,26 +103,5 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
             PrimaryButton("Done", onDone)
             OutlineButton("Go to home", onDone)
         }
-    }
-}
-
-@Composable
-private fun StepNode(state: StepState) {
-    when (state) {
-        StepState.Done -> Box(Modifier.size(30.dp).clip(CircleShape).background(Ds.Green), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Check, null, Modifier.size(18.dp), tint = Color.White)
-        }
-        StepState.Now -> Box(
-            Modifier
-                .size(30.dp)
-                .border(2.dp, Ds.Gold, CircleShape)
-                .padding(2.dp)
-                .clip(CircleShape)
-                .background(Ds.GoldTint)
-                .padding(4.dp)
-                .clip(CircleShape)
-                .background(Ds.Gold),
-        )
-        StepState.Todo -> Box(Modifier.size(30.dp).border(4.dp, Ds.LineStrong, CircleShape).background(Color.White, CircleShape))
     }
 }

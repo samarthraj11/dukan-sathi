@@ -63,6 +63,14 @@ data class Order(
     val placedAt: Long,
 )
 
+/** One product line of an order, with the numbers as ordered. */
+data class OrderLine(val name: String, val size: String, val qty: Qty, val pcs: Int, val art: Art)
+
+/** When an order reached a status. */
+data class OrderStepAt(val status: OrderStatus, val at: Long)
+
+data class OrderDetail(val order: Order, val lines: List<OrderLine>, val history: List<OrderStepAt>)
+
 /** Shops order only in whole petis and bundles, never single pieces. A bundle is 12 packets. */
 data class Qty(val peti: Int = 0, val bundle: Int = 0) {
     val isEmpty: Boolean get() = peti == 0 && bundle == 0

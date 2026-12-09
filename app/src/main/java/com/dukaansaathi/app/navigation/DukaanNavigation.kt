@@ -1,5 +1,7 @@
 package com.dukaansaathi.app.navigation
 
+import com.dukaansaathi.feature.orderdetail.OrderDetailViewModel
+import com.dukaansaathi.feature.orderdetail.OrderDetailScreen
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
@@ -59,6 +61,7 @@ private fun tabSlide(direction: Int): ContentTransform =
 private data object LoginRoute
 private data class PinRoute(val phone: String, val returning: Boolean, val name: String)
 private data class ResetPinRoute(val phone: String)
+private data class OrderDetailRoute(val orderId: String)
 private data object HomeRoute
 private data object CatalogueRoute
 private data object OrdersRoute
@@ -136,13 +139,17 @@ fun DukaanApp() {
                     val vm = viewModel(key = "pin-${route.phone}-${route.returning}-${route.name}") { PinViewModel(route.phone, route.returning, route.name, repository) }
                     PinScreen(vm, onBack = ::back, onForgot = { open(ResetPinRoute(route.phone)) }, onSignedIn = { reset(HomeRoute) })
                 }
-                entry<ResetPinRoute> { route ->
+                entry<OrderDetailRoute> { route ->
+                val vm = viewModel(key = "order-${route.orderId}") { OrderDetailViewModel(route.orderId, repository) }
+                OrderDetailScreen(vm, onBack = ::back)
+            }
+            entry<ResetPinRoute> { route ->
                 val vm = viewModel(key = "reset-${route.phone}") { ResetPinViewModel(route.phone, repository) }
                 ResetPinScreen(vm, onBack = ::back, onSignedIn = { reset(HomeRoute) })
             }
             entry<HomeRoute> {
                     val vm = viewModel { HomeViewModel(repository) }
-                    HomeScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onOpenCart = { open(CartRoute) })
+                    HomeScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onOpenCart = { open(CartRoute) }, onOpenOrder = { open(OrderDetailRoute(it)) })
                 }
                 entry<CatalogueRoute> {
                     val vm = viewModel { CatalogueViewModel(repository) }
@@ -150,7 +157,7 @@ fun DukaanApp() {
                 }
                 entry<OrdersRoute> {
                     val vm = viewModel { OrdersViewModel(repository) }
-                    OrdersScreen(vm)
+                    OrdersScreen(vm, onOpenOrder = { open(OrderDetailRoute(it)) })
                 }
                 entry<AccountRoute> {
                     val vm = viewModel { AccountViewModel(repository) }

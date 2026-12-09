@@ -1,5 +1,8 @@
 package com.dukaansaathi.data.remote
 
+import com.dukaansaathi.core.model.OrderStepAt
+import com.dukaansaathi.core.model.OrderLine
+import com.dukaansaathi.core.model.OrderDetail
 import com.dukaansaathi.core.model.Order
 import com.dukaansaathi.core.model.OrderStatus
 import com.dukaansaathi.core.model.Product
@@ -32,6 +35,16 @@ fun JSONObject.toProduct(distributorId: String) = Product(
     art = artFor(getString("code")),
 )
 
+private fun statusOf(name: String) = when (name) {
+    "CONFIRMED" -> OrderStatus.Confirmed
+    "PACKED" -> OrderStatus.Packed
+    "ON_THE_WAY" -> OrderStatus.OnTheWay
+    "DELIVERED" -> OrderStatus.Delivered
+    "REJECTED" -> OrderStatus.Rejected
+    "CANCELLED" -> OrderStatus.Cancelled
+    else -> OrderStatus.Placed
+}
+
 fun JSONObject.toOrder(): Order {
     val placedAt = parseInstant(getString("placedAt"))
     return Order(
@@ -40,18 +53,20 @@ fun JSONObject.toOrder(): Order {
         number = "#${getInt("number")}",
         date = dayLabel(placedAt),
         pcs = getInt("pcs"),
-        status = when (getString("status")) {
-            "CONFIRMED" -> OrderStatus.Confirmed
-            "PACKED" -> OrderStatus.Packed
-            "ON_THE_WAY" -> OrderStatus.OnTheWay
-            "DELIVERED" -> OrderStatus.Delivered
-            "REJECTED" -> OrderStatus.Rejected
-            "CANCELLED" -> OrderStatus.Cancelled
-            else -> OrderStatus.Placed
-        },
+        status = statusOf(getString("status")),
         placedAt = placedAt,
     )
 }
+
+/** An order with what was in it and when each step happened (the reply of GET /api/orders/{id}). */
+fun JSONObject.toOrderDetail() = OrderDetail(
+    order = getJSONObject("order").toOrder(),
+    lines = getJSONArray("items").map {
+        val qty = Qty(it.getInt("peti"), it.getInt("bundle"))
+        OrderLine(it.getString("name"), it.getString("size"), qty, it.getInt("pcs"), artFor(it.textOrNull("code").orEmpty()))
+    },
+    history = getJSONArray("history").map { OrderStepAt(statusOf(it.getString("status")), parseInstant(it.getString("at"))) },
+)
 
 /** Product id to quantity, from an order's detail. */
 fun JSONObject.toItems(): Map<String, Qty> = getJSONArray("items")

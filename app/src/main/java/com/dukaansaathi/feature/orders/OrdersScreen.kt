@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.sp
 
 /** Orders from every distributor in one list, each tagged with who and how many pieces. */
 @Composable
-fun OrdersScreen(vm: OrdersViewModel) {
+fun OrdersScreen(vm: OrdersViewModel, onOpenOrder: (String) -> Unit) {
     val state by vm.collectAsState()
     LaunchedEffect(Unit) { vm.refresh() }
     val filter = state.filter
@@ -125,7 +125,7 @@ fun OrdersScreen(vm: OrdersViewModel) {
             items(shown, key = { it.id }) { o ->
                 val d = state.distributors.firstOrNull { it.id == o.distributorId } ?: return@items
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                    Modifier.fillMaxWidth().clickable { onOpenOrder(o.id) }.padding(vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {

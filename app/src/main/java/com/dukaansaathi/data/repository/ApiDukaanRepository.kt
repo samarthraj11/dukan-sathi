@@ -1,5 +1,7 @@
 package com.dukaansaathi.data.repository
 
+import com.dukaansaathi.data.remote.toOrderDetail
+import com.dukaansaathi.core.model.OrderDetail
 import com.dukaansaathi.core.model.Distributor
 import com.dukaansaathi.core.model.DistributorStatus
 import com.dukaansaathi.core.model.FoundDistributor
@@ -206,6 +208,8 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
 
     override fun orders() = orders
     override fun order(id: String) = orders.firstOrNull { it.id == id }
+
+    override suspend fun orderDetail(id: String): OrderDetail = signedIn { JSONObject(api.get("/api/orders/$id")).toOrderDetail() }
 
     override suspend fun placeOrder(): Order? {
         val distributorId = selectedDistributor()?.id ?: return null

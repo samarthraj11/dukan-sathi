@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -> Unit) {
+fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -> Unit, onOpenOrder: (String) -> Unit) {
     val state by vm.collectAsState()
     LaunchedEffect(Unit) { vm.refresh() }
     vm.collectSideEffect { if (it is HomeSideEffect.OpenCart) onOpenCart() }
@@ -168,7 +168,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                 state.history.forEachIndexed { index, o ->
                     if (index > 0) HorizontalDivider(color = Ds.Line)
                     Row(
-                        Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                        Modifier.fillMaxWidth().clickable { onOpenOrder(o.id) }.padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
