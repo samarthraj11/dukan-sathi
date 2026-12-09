@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.orderdetail
 
+import com.dukaansaathi.core.designsystem.ErrorSheet
 import com.dukaansaathi.core.designsystem.Loader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -53,6 +54,7 @@ private val MAIN_STEPS = listOf(OrderStatus.Placed, OrderStatus.Confirmed, Order
 fun OrderDetailScreen(vm: OrderDetailViewModel, onBack: () -> Unit) {
     val state by vm.collectAsState()
     LaunchedEffect(Unit) { vm.load() }
+    ErrorSheet(state.error, vm::load)
     val order = state.order
     val distributor = state.distributor
 
@@ -97,7 +99,6 @@ fun OrderDetailScreen(vm: OrderDetailViewModel, onBack: () -> Unit) {
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (state.error.isNotEmpty()) ErrorBar(state.error, vm::load)
             val detail = state.detail
             if (detail == null) {
                 if (state.error.isEmpty()) Loader(Modifier.padding(vertical = 32.dp))

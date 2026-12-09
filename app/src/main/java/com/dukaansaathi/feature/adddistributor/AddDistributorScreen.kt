@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.adddistributor
 
+import com.dukaansaathi.core.designsystem.ErrorSheet
 import com.dukaansaathi.core.designsystem.Loader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -70,6 +71,7 @@ import org.orbitmvi.orbit.compose.collectSideEffect
 @Composable
 fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
     val state by vm.collectAsState()
+    ErrorSheet(state.searchError, vm::retry)
     vm.collectSideEffect { if (it is AddDistributorSideEffect.Added) onBack() }
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -120,7 +122,6 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
         }
 
         LazyColumn(Modifier.weight(1f).padding(top = 8.dp)) {
-            if (state.searchError.isNotEmpty()) item { ErrorBar(state.searchError, vm::retry, Modifier.padding(top = 8.dp)) }
             items(state.results, key = { it.id }) { d ->
                 Result(d) {
                     focusManager.clearFocus()

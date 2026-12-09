@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.catalogue
 
+import com.dukaansaathi.core.designsystem.ErrorSheet
 import com.dukaansaathi.core.designsystem.Loader
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
@@ -64,6 +65,7 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
     var editing by remember { mutableStateOf<Product?>(null) }
 
     val distributor = state.distributor
+    ErrorSheet(state.error, vm::refresh)
     if (distributor == null) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             NoDistributor(state.loading, state.distributors.isNotEmpty(), state.error, vm::refresh, onAddDistributor, Modifier.weight(1f))
@@ -129,7 +131,6 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 96.dp),
             ) {
-                if (state.error.isNotEmpty()) item { ErrorBar(state.error, vm::refresh, Modifier.padding(top = 10.dp)) }
                 items(items, key = { it.id }) { p ->
                     val qty = state.quantities[p.id] ?: Qty()
                     Row(

@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.cart
 
+import com.dukaansaathi.core.designsystem.ErrorSheet
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
 import com.dukaansaathi.domain.cart.pieces
@@ -54,6 +55,7 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
     val state by vm.collectAsState()
     LaunchedEffect(Unit) { vm.refresh() }
     vm.collectSideEffect { if (it is CartSideEffect.OrderPlaced) onPlaced(it.orderId) }
+    ErrorSheet(state.error, vm::placeOrder)
     val distributor = state.distributor
     val t = state.totals
 
@@ -134,9 +136,6 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
             }
 
             Spacer(Modifier.height(12.dp))
-            if (state.error.isNotEmpty()) {
-                Text(state.error, Modifier.padding(bottom = 8.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
-            }
             PrimaryButton(
                 "Place order",
                 onClick = vm::placeOrder,

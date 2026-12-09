@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.orders
 
+import com.dukaansaathi.core.designsystem.ErrorSheet
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
 import com.dukaansaathi.domain.cart.pieces
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun OrdersScreen(vm: OrdersViewModel, onOpenOrder: (String) -> Unit) {
     val state by vm.collectAsState()
+    ErrorSheet(state.error, vm::refresh)
     LaunchedEffect(Unit) { vm.refresh() }
     val filter = state.filter
     val active = state.active
@@ -121,7 +123,6 @@ fun OrdersScreen(vm: OrdersViewModel, onOpenOrder: (String) -> Unit) {
         }
 
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 24.dp)) {
-            if (state.error.isNotEmpty()) item { ErrorBar(state.error, vm::refresh, Modifier.padding(top = 8.dp)) }
             items(shown, key = { it.id }) { o ->
                 val d = state.distributors.firstOrNull { it.id == o.distributorId } ?: return@items
                 Row(

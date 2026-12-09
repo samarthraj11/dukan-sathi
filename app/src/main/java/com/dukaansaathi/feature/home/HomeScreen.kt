@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.home
 
+import com.dukaansaathi.core.designsystem.ErrorSheet
 import androidx.compose.ui.platform.LocalContext
 import android.net.Uri
 import android.content.Intent
@@ -60,6 +61,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
     LaunchedEffect(Unit) { vm.refresh() }
     var sheetOpen by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    ErrorSheet(state.error, vm::refresh)
     val distributor = state.distributor
     if (distributor == null) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -149,7 +151,6 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                 .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            if (state.error.isNotEmpty()) ErrorBar(state.error, vm::refresh)
             Column {
                 Text("Order history", fontFamily = Yatra, fontSize = 26.sp, modifier = Modifier.padding(bottom = 4.dp))
                 if (state.history.isEmpty()) {
