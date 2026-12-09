@@ -1,5 +1,7 @@
 package com.dukaansaathi.core.designsystem
 
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.ui.text.input.KeyboardType
@@ -278,6 +280,33 @@ fun Stepper(qty: Int, name: String, unit: String, onChange: (Int) -> Unit) {
                 .clickable { onChange(qty + 1) },
             contentAlignment = Alignment.Center,
         ) { Text("+", fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = Color.White) }
+    }
+}
+
+/** Cart icon for the top of a screen; the badge shows how many products are in the cart. */
+@Composable
+fun CartButton(products: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .size(52.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White)
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = if (products == 0) "Cart, empty" else "Cart, $products products" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Outlined.ShoppingCart, null, Modifier.size(30.dp))
+        if (products > 0) {
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 4.dp, end = 4.dp)
+                    .defaultMinSize(minWidth = 22.dp, minHeight = 22.dp)
+                    .clip(CircleShape)
+                    .background(Ds.Primary),
+                contentAlignment = Alignment.Center,
+            ) { Text("$products", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+        }
     }
 }
 

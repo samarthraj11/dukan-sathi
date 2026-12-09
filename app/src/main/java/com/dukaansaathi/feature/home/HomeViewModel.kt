@@ -18,6 +18,7 @@ class HomeViewModel(private val repository: DukaanRepository) : ViewModel(), Orb
             distributors = repository.distributors(),
             activeOrder = history.firstOrNull { it.status.isOpen },
             history = history,
+            cartProducts = repository.totals().lines.size,
             loading = loading,
             error = error,
         )

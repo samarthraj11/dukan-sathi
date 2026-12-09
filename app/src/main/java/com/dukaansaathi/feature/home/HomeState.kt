@@ -9,6 +9,7 @@ data class HomeState(
     val distributors: List<Distributor>,
     val activeOrder: Order?,
     val history: List<Order>,
+    val cartProducts: Int = 0,
     val loading: Boolean = false,
     val error: String = "",
 )

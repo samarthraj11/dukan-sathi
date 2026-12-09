@@ -84,8 +84,9 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 DistributorChip(distributor, compact = true, onClick = { sheetOpen = true })
+                CartButton(state.totals.lines.size, onOpenCart, Modifier.padding(start = 10.dp))
             }
             Row(
                 Modifier

@@ -55,7 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenOrder: (String) -> Unit) {
+fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -> Unit, onOpenOrder: (String) -> Unit) {
     val state by vm.collectAsState()
     LaunchedEffect(Unit) { vm.refresh() }
     var sheetOpen by remember { mutableStateOf(false) }
@@ -88,7 +88,10 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenOrder: (St
                         .semantics { contentDescription = state.shopName },
                     contentAlignment = Alignment.Center,
                 ) { Text(state.shopName.take(1).uppercase(), color = Ds.Gold, fontFamily = Yatra, fontSize = 26.sp) }
-                DistributorChip(distributor, onClick = { sheetOpen = true })
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    DistributorChip(distributor, onClick = { sheetOpen = true })
+                    CartButton(state.cartProducts, onOpenCart)
+                }
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

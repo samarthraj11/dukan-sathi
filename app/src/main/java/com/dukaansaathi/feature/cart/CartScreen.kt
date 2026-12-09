@@ -56,8 +56,6 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
     vm.collectSideEffect { if (it is CartSideEffect.OrderPlaced) onPlaced(it.orderId) }
     val distributor = state.distributor
     val t = state.totals
-    var editing by remember { mutableStateOf<Product?>(null) }
-    CartQuantitySheet(vm, editing, t.lines) { editing = null }
 
     Column(
         Modifier
@@ -110,21 +108,17 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
                 }
                 HorizontalDivider(color = Ds.Line)
                 t.lines.forEach { line ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable { editing = line.product }
-                            .semantics { contentDescription = "Change ${line.product.name}" }
-                            .padding(vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        ProductArt(line.product.art, Modifier.size(60.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(line.product.name, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
-                            Text("${line.qty.label()}, ${line.pcs} pcs", fontSize = 18.sp, color = Ds.Sub, lineHeight = 22.sp)
+                    val product = line.product
+                    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            ProductArt(product.art, Modifier.size(60.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(product.name, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
+                                Text("${line.qty.label()}, ${line.pcs} pcs", fontSize = 18.sp, color = Ds.Sub, lineHeight = 22.sp)
+                            }
                         }
-                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(32.dp), tint = Ds.Sub)
+                        CartUnitRow("Peti", line.qty.peti, product) { vm.setQty(product.id, line.qty.copy(peti = it.coerceAtLeast(0))) }
+                        CartUnitRow("Bundle", line.qty.bundle, product) { vm.setQty(product.id, line.qty.copy(bundle = it.coerceAtLeast(0))) }
                     }
                     HorizontalDivider(color = Ds.Line)
                 }
@@ -154,15 +148,13 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
     }
 }
 
+/** One unit of a cart line with its own minus and plus; taking both to zero removes the line. */
 @Composable
-private fun CartQuantitySheet(vm: CartViewModel, product: Product?, lines: List<Line>, onDismiss: () -> Unit) {
-    if (product == null) return
-    QuantitySheet(
-        product = product,
-        qty = lines.firstOrNull { it.product.id == product.id }?.qty ?: Qty(),
-        onChange = { vm.setQty(product.id, it) },
-        onDismiss = onDismiss,
-    )
+private fun CartUnitRow(title: String, count: Int, product: Product, onCount: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Stepper(count, product.name, title.lowercase(), onCount)
+    }
 }
 
 @Composable
