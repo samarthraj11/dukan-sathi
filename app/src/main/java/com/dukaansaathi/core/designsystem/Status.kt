@@ -59,7 +59,7 @@ fun NoDistributor(loading: Boolean, waiting: Boolean, error: String, onRetry: ()
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         when {
-            loading -> Text("Loading", fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+            loading -> Loader()
             error.isNotEmpty() -> ErrorBar(error, onRetry)
             else -> {
                 Text(if (waiting) "Waiting for approval" else "Add your distributor", fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)

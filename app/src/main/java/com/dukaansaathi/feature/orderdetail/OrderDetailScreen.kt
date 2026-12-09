@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.orderdetail
 
+import com.dukaansaathi.core.designsystem.Loader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -99,7 +100,7 @@ fun OrderDetailScreen(vm: OrderDetailViewModel, onBack: () -> Unit) {
             if (state.error.isNotEmpty()) ErrorBar(state.error, vm::load)
             val detail = state.detail
             if (detail == null) {
-                if (state.error.isEmpty()) Text("Loading", Modifier.padding(vertical = 12.dp), fontSize = 20.sp, color = Ds.Sub)
+                if (state.error.isEmpty()) Loader(Modifier.padding(vertical = 32.dp))
             } else {
                 Text("Items", fontFamily = Yatra, fontSize = 26.sp)
                 detail.lines.forEach { line ->

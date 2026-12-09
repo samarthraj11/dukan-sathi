@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.adddistributor
 
+import com.dukaansaathi.core.designsystem.Loader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -130,12 +131,8 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
             val nothing = state.results.isEmpty() && state.searchError.isEmpty() && state.query.trim().length >= 2
             if (nothing) {
                 item {
-                    Text(
-                        if (state.searching) "Searching" else "No distributor with that name.",
-                        Modifier.padding(vertical = 18.dp),
-                        fontSize = 20.sp,
-                        color = Ds.Sub,
-                    )
+                    if (state.searching) Loader(Modifier.padding(vertical = 28.dp))
+                    else Text("No distributor with that name.", Modifier.padding(vertical = 18.dp), fontSize = 20.sp, color = Ds.Sub)
                 }
             }
         }

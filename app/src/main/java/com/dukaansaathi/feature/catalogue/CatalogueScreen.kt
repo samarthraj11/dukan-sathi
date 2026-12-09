@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.catalogue
 
+import com.dukaansaathi.core.designsystem.Loader
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
 import com.dukaansaathi.domain.cart.pieces
@@ -193,7 +194,10 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
                     HorizontalDivider(color = Ds.Line)
                 }
                 if (items.isEmpty()) {
-                    item { Text(if (state.loading) "Loading" else "Nothing found. Try another search.", Modifier.padding(vertical = 24.dp), fontSize = 20.sp, color = Ds.Sub) }
+                    item {
+                        if (state.loading) Loader(Modifier.padding(vertical = 40.dp))
+                        else Text("Nothing found. Try another search.", Modifier.padding(vertical = 24.dp), fontSize = 20.sp, color = Ds.Sub)
+                    }
                 }
             }
 
