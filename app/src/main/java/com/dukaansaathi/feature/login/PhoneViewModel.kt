@@ -19,11 +19,22 @@ class PhoneViewModel(private val repository: DukaanRepository) : ViewModel(), Or
     /** A number with a PIN goes straight on. A new one is first offered the optional name. */
     fun continueToPin() = intent {
         if (!state.ready) return@intent
-        val phone = state.phone
         if (state.isNew) {
-            postSideEffect(PhoneSideEffect.OpenPin(phone, returning = false, name = state.name.trim()))
-            return@intent
+            postSideEffect(PhoneSideEffect.OpenPin(state.phone, returning = false, name = state.name.trim()))
+        } else {
+            check()
         }
+    }
+
+    /** A number picked from the phone's own list needs no Continue tap: it is checked straight away. */
+    fun pickPhone(phone: String) = intent {
+        reduce { state.copy(phone = phone, isNew = false, error = "") }
+        check()
+    }
+
+    private suspend fun org.orbitmvi.orbit.syntax.Syntax<PhoneState, PhoneSideEffect>.check() {
+        val phone = state.phone
+        if (!state.ready) return
         reduce { state.copy(busy = true, error = "") }
         try {
             val returning = repository.isRegistered(phone)

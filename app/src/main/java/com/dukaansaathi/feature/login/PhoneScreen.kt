@@ -64,7 +64,7 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String) -> Uni
     vm.collectSideEffect { if (it is PhoneSideEffect.OpenPin) onContinue(it.phone, it.returning, it.name) }
     var lang by remember { mutableStateOf(Lang.English) }
     val ready = state.ready
-    val pickNumber = rememberPhoneNumberHint(vm::setPhone)
+    val pickNumber = rememberPhoneNumberHint(vm::pickPhone)
     // Offered once when the screen opens; typing the number instead is always possible.
     var offered by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
