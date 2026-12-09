@@ -1,5 +1,8 @@
 package com.dukaansaathi.feature.login
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.imePadding
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
 import com.dukaansaathi.ui.theme.*
@@ -52,67 +55,70 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onSignedIn: () -> Unit) {
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 28.dp),
+            .imePadding(),
     ) {
-        Box(
-            Modifier.size(52.dp).clickable(onClick = onBack),
-            contentAlignment = Alignment.Center,
-        ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", Modifier.size(32.dp)) }
-
-        Text(if (returning) "Welcome back" else "Create your PIN", Modifier.padding(top = 4.dp), fontFamily = Yatra, fontSize = 42.sp, lineHeight = 46.sp)
-        Text(
-            if (returning) "Enter your 6-digit PIN." else "Pick 6 digits you will remember. You will enter it every time you open the app.",
-            Modifier.padding(top = 8.dp),
-            fontSize = 22.sp,
-            color = Ds.Sub,
-            lineHeight = 31.sp,
-        )
-
-        Row(
+        Column(
             Modifier
-                .padding(top = 16.dp)
-                .fillMaxWidth()
-                .drawBehind { drawRect(Ds.Ink, Offset(0f, size.height - 2.dp.toPx()), Size(size.width, 2.dp.toPx())) },
-            verticalAlignment = Alignment.CenterVertically,
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, end = 24.dp, top = 12.dp),
         ) {
-            Text(prettyPhone(state.phone), Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Box(Modifier.heightIn(min = 48.dp).clickable(onClick = onBack).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-                Text(
-                    "Change",
-                    color = Ds.Primary,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    textDecoration = TextDecoration.Underline,
-                )
-            }
-        }
+            Box(
+                Modifier.size(52.dp).clickable(onClick = onBack),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", Modifier.size(32.dp)) }
 
-        Spacer(Modifier.size(28.dp))
-        PinBlanks(pin)
+            Text(if (returning) "Welcome back" else "Create your PIN", Modifier.padding(top = 4.dp), fontFamily = Yatra, fontSize = 42.sp, lineHeight = 46.sp)
+            Text(
+                if (returning) "Enter your 4-digit PIN." else "Pick 4 digits you will remember. You will enter it every time you open the app.",
+                Modifier.padding(top = 8.dp),
+                fontSize = 22.sp,
+                color = Ds.Sub,
+                lineHeight = 31.sp,
+            )
 
-        if (error.isNotEmpty()) {
-            Text(error, Modifier.padding(top = 12.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-        }
-
-        if (returning) {
-            Column(Modifier.padding(top = 14.dp)) {
-                Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
-                    Text("Forgot PIN?", color = Ds.Primary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
+            Row(
+                Modifier
+                    .padding(top = 16.dp)
+                    .fillMaxWidth()
+                    .drawBehind { drawRect(Ds.Ink, Offset(0f, size.height - 2.dp.toPx()), Size(size.width, 2.dp.toPx())) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(prettyPhone(state.phone), Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Box(Modifier.heightIn(min = 48.dp).clickable(onClick = onBack).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        "Change",
+                        color = Ds.Primary,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        textDecoration = TextDecoration.Underline,
+                    )
                 }
-                Text("Ask your distributor to reset it.", fontSize = 18.sp, color = Ds.Sub)
+            }
+
+            PinInput(pin, vm::setPin, Modifier.padding(top = 28.dp))
+
+            if (error.isNotEmpty()) {
+                Text(error, Modifier.padding(top = 12.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            }
+
+            if (returning) {
+                Column(Modifier.padding(top = 14.dp)) {
+                    Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+                        Text("Forgot PIN?", color = Ds.Primary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
+                    }
+                    Text("Ask your distributor to reset it.", fontSize = 18.sp, color = Ds.Sub)
+                }
             }
         }
-
-        Spacer(Modifier.weight(1f))
 
         PrimaryButton(
             if (returning) "Login" else "Set PIN and continue",
             onClick = vm::submit,
             enabled = pin.length == PIN_LENGTH,
             loading = state.busy,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 20.dp),
             height = 62.dp,
         )
-        Spacer(Modifier.size(14.dp))
-        Keypad(vm::onKey)
     }
 }

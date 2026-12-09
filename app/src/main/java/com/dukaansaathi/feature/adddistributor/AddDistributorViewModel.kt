@@ -41,9 +41,8 @@ class AddDistributorViewModel(private val repository: DukaanRepository) :
 
     fun dismiss() = intent { reduce { state.copy(chosen = null, pin = "", pinError = "") } }
 
-    fun onKey(key: String) = intent {
+    fun setPin(pin: String) = intent {
         if (state.joining) return@intent
-        val pin = if (key == "del") state.pin.dropLast(1) else if (state.pin.length < PIN_LENGTH) state.pin + key else state.pin
         reduce { state.copy(pin = pin, pinError = "") }
     }
 

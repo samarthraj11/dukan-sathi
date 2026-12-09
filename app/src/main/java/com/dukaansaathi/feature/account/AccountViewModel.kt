@@ -17,9 +17,8 @@ class AccountViewModel(private val repository: DukaanRepository) : ViewModel(), 
 
     fun closeDelete() = intent { if (!state.deleting) reduce { state.copy(deleteOpen = false, pin = "", deleteError = "") } }
 
-    fun onKey(key: String) = intent {
+    fun setPin(pin: String) = intent {
         if (state.deleting) return@intent
-        val pin = if (key == "del") state.pin.dropLast(1) else if (state.pin.length < PIN_LENGTH) state.pin + key else state.pin
         reduce { state.copy(pin = pin, deleteError = "") }
     }
 

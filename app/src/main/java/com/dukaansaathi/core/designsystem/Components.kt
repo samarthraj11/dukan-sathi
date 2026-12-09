@@ -1,5 +1,19 @@
 package com.dukaansaathi.core.designsystem
 
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.password
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.CircularProgressIndicator
 import com.dukaansaathi.ui.theme.Ds
 import com.dukaansaathi.ui.theme.Mukta
@@ -33,7 +47,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
@@ -313,9 +326,9 @@ fun BottomNav(current: Tab, onSelect: (Tab) -> Unit) {
     }
 }
 
-const val PIN_LENGTH = 6
+const val PIN_LENGTH = 4
 
-/** Six writing lines; a dot appears on each digit entered. */
+/** One writing line per digit; a dot appears on each digit entered. */
 @Composable
 fun PinBlanks(value: String) {
     val blink = rememberInfiniteTransition(label = "cursor").animateFloat(
@@ -352,42 +365,34 @@ fun PinBlanks(value: String) {
     }
 }
 
-/** Calculator-style keypad. Calls [onKey] with a digit, or "del". */
+/**
+ * The PIN boxes, typed with the phone's own number keyboard. The text field is invisible and sits over
+ * the boxes, so tapping them brings the keyboard back. The view model empties [value] after a wrong PIN.
+ */
 @Composable
-fun Keypad(onKey: (String) -> Unit) {
-    val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("", "0", "del"))
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(Ds.LineStrong)
-            .padding(1.dp),
-        verticalArrangement = Arrangement.spacedBy(1.dp),
-    ) {
-        rows.forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(1.dp)) {
-                row.forEach { key ->
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .height(64.dp)
-                            .background(if (key == "" || key == "del") Ds.Soft else Color.White)
-                            .then(if (key == "") Modifier else Modifier.clickable { onKey(key) }),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        when (key) {
-                            "" -> {}
-                            "del" -> Icon(
-                                Icons.AutoMirrored.Outlined.Backspace,
-                                contentDescription = "Delete last digit",
-                                modifier = Modifier.size(34.dp),
-                            )
-                            else -> Text(key, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
-                        }
-                    }
+fun PinInput(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    val focus = remember { FocusRequester() }
+    // Held here so every key press shows at once; the view model answers a frame late.
+    var text by remember { mutableStateOf(value) }
+    LaunchedEffect(value) { if (value.isEmpty()) text = "" }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    Box(modifier) {
+        PinBlanks(text)
+        BasicTextField(
+            value = text,
+            onValueChange = { typed ->
+                val clean = typed.filter(Char::isDigit).take(PIN_LENGTH)
+                if (clean != text) {
+                    text = clean
+                    onChange(clean)
                 }
-            }
-        }
+            },
+            modifier = Modifier.matchParentSize().focusRequester(focus).semantics { password(); contentDescription = "PIN" },
+            singleLine = true,
+            textStyle = TextStyle(color = Color.Transparent),
+            cursorBrush = SolidColor(Color.Transparent),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
+        )
     }
 }
 

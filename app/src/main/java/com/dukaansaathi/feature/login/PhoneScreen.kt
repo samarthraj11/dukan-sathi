@@ -110,7 +110,7 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String) -> Uni
             Text("Your mobile number", Modifier.padding(top = 32.dp, bottom = 8.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             PhoneField(state.phone, vm::setPhone, "98765 43210") { vm.continueToPin() }
             if (state.isNew) NameField(state.name, vm::setName) { vm.continueToPin() }
-            Text("Next you will set a 6-digit PIN. No OTP needed.", Modifier.padding(top = 8.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)
+            Text("Next you will set a 4-digit PIN. No OTP needed.", Modifier.padding(top = 8.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)
         }
 
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = if (keyboardOpen) 12.dp else 32.dp)) {

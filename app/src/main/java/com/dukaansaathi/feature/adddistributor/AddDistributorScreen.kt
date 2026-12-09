@@ -54,9 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dukaansaathi.core.designsystem.Avatar
 import com.dukaansaathi.core.designsystem.ErrorBar
-import com.dukaansaathi.core.designsystem.Keypad
 import com.dukaansaathi.core.designsystem.PIN_LENGTH
-import com.dukaansaathi.core.designsystem.PinBlanks
+import com.dukaansaathi.core.designsystem.PinInput
 import com.dukaansaathi.core.designsystem.PrimaryButton
 import com.dukaansaathi.core.designsystem.rememberEndCursorText
 import com.dukaansaathi.core.model.FoundDistributor
@@ -193,13 +192,14 @@ private fun PinSheet(d: FoundDistributor, state: AddDistributorState, vm: AddDis
         Column(
             Modifier
                 .navigationBarsPadding()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(d.name, fontFamily = Yatra, fontSize = 30.sp, lineHeight = 34.sp)
-            Text("Enter the 6-digit PIN they gave you.", fontSize = 20.sp, color = Ds.Sub)
-            PinBlanks(state.pin)
+            Text("Enter the 4-digit PIN they gave you.", fontSize = 20.sp, color = Ds.Sub)
+            PinInput(state.pin, vm::setPin)
             if (state.pinError.isNotEmpty()) {
                 Text(state.pinError, color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
             }
@@ -210,7 +210,6 @@ private fun PinSheet(d: FoundDistributor, state: AddDistributorState, vm: AddDis
                 loading = state.joining,
                 height = 62.dp,
             )
-            Keypad(vm::onKey)
         }
     }
 }

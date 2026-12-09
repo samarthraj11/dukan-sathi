@@ -15,9 +15,8 @@ class PinViewModel(
 ) : ViewModel(), OrbitContainerHost<PinState, PinState, PinSideEffect> {
     override val container = orbitContainer<PinState, PinSideEffect>(PinState(phone, returning))
 
-    fun onKey(key: String) = intent {
+    fun setPin(pin: String) = intent {
         if (state.busy) return@intent
-        val pin = if (key == "del") state.pin.dropLast(1) else if (state.pin.length < PIN_LENGTH) state.pin + key else state.pin
         reduce { state.copy(pin = pin, error = "") }
     }
 

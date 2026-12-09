@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.net.URI
 import java.util.Properties
 
 plugins {
@@ -51,6 +52,28 @@ kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_17
     }
+}
+
+// Run from Android Studio (or install) and every connected device is pointed at the server on this computer,
+// so there is no `adb reverse` to type. It does nothing when apiUrl is not a localhost address.
+val adbReverse = tasks.register("adbReverse") {
+    group = "install"
+    description = "Forwards the debug API port from connected devices to this computer."
+    val adb = androidComponents.sdkComponents.adb
+    val url = URI(debugApiUrl)
+    doLast {
+        if (url.host != "localhost" && url.host != "127.0.0.1") return@doLast
+        val port = if (url.port == -1) 80 else url.port
+        fun run(vararg args: String) = ProcessBuilder(adb.get().asFile.path, *args)
+            .redirectErrorStream(true).start().inputStream.bufferedReader().readText()
+        val devices = run("devices").lines().drop(1).map { it.split("\t") }.filter { it.size == 2 && it[1] == "device" }.map { it[0] }
+        devices.forEach { run("-s", it, "reverse", "tcp:$port", "tcp:$port") }
+        logger.lifecycle("adb reverse tcp:$port on ${devices.size} device(s)")
+    }
+}
+// Every way of running the debug app builds this package first.
+tasks.configureEach {
+    if (name == "packageDebug") finalizedBy(adbReverse)
 }
 
 dependencies {

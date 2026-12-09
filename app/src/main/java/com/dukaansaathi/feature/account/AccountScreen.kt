@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.account
 
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -102,6 +103,7 @@ private fun DeleteSheet(state: AccountState, vm: AccountViewModel) {
         Column(
             Modifier
                 .navigationBarsPadding()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -113,7 +115,7 @@ private fun DeleteSheet(state: AccountState, vm: AccountViewModel) {
                 color = Ds.Sub,
                 lineHeight = 28.sp,
             )
-            PinBlanks(state.pin)
+            PinInput(state.pin, vm::setPin)
             if (state.deleteError.isNotEmpty()) {
                 Text(state.deleteError, color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
             }
@@ -126,7 +128,6 @@ private fun DeleteSheet(state: AccountState, vm: AccountViewModel) {
                 color = Ds.Stamp,
             )
             OutlineButton("Keep my account", vm::closeDelete)
-            Keypad(vm::onKey)
         }
     }
 }
