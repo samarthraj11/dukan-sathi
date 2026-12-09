@@ -138,7 +138,7 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
             open > 1 -> "$open orders in progress" to Tone.Ok
             else -> "Ready to order" to Tone.Plain
         }
-        return Distributor(id.toString(), name, name.take(1).uppercase(), distributorColor(id), status, note, tone)
+        return Distributor(id.toString(), name, name.take(1).uppercase(), distributorColor(id), status, note, tone, json.optString("phone"))
     }
 
     private fun pick(all: List<Distributor>): Distributor? {

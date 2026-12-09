@@ -13,6 +13,7 @@ data class Distributor(
     val status: DistributorStatus,
     val note: String,
     val tone: Tone,
+    val phone: String = "",
 )
 
 /** A search result on the Add distributor screen. */

@@ -1,5 +1,8 @@
 package com.dukaansaathi.feature.home
 
+import androidx.compose.ui.platform.LocalContext
+import android.net.Uri
+import android.content.Intent
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
 import com.dukaansaathi.domain.cart.pieces
@@ -56,6 +59,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenOrder: (St
     val state by vm.collectAsState()
     LaunchedEffect(Unit) { vm.refresh() }
     var sheetOpen by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     val distributor = state.distributor
     if (distributor == null) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -123,7 +127,11 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenOrder: (St
                             .size(48.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .background(Ds.Ink)
-                            .clickable { }
+                            .clickable(enabled = distributor.phone.isNotEmpty()) {
+                                // The dialer opens with the number filled in; the shopkeeper presses call.
+                                val number = distributor.phone.filter { it.isDigit() }.takeLast(10)
+                                context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:+91$number")))
+                            }
                             .semantics { contentDescription = "Call ${distributor.name}" },
                         contentAlignment = Alignment.Center,
                     ) { Icon(Icons.Rounded.Phone, null, Modifier.size(24.dp), tint = Color.White) }
