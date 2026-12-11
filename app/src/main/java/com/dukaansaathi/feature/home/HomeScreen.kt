@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.home
 
+import com.dukaansaathi.core.designsystem.PullToRefresh
 import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.designsystem.ErrorSheet
 import androidx.compose.ui.platform.LocalContext
@@ -145,9 +146,10 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
             }
         }
 
+        PullToRefresh(state.loading, vm::refresh, Modifier.weight(1f)) {
         Column(
             Modifier
-                .weight(1f)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp),
@@ -175,6 +177,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                     }
                 }
             }
+        }
         }
 
         // Stays put while the page scrolls, 16dp above the bottom bar.

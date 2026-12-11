@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.orders
 
+import com.dukaansaathi.core.designsystem.PullToRefresh
 import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.designsystem.ErrorSheet
 import com.dukaansaathi.core.designsystem.*
@@ -123,7 +124,8 @@ fun OrdersScreen(vm: OrdersViewModel, onOpenOrder: (String) -> Unit) {
             }
         }
 
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 24.dp)) {
+        PullToRefresh(state.refreshing, vm::refresh, Modifier.weight(1f)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 24.dp)) {
             items(shown, key = { it.id }) { o ->
                 val d = state.distributors.firstOrNull { it.id == o.distributorId } ?: return@items
                 Row(
@@ -143,6 +145,7 @@ fun OrdersScreen(vm: OrdersViewModel, onOpenOrder: (String) -> Unit) {
                 }
                 HorizontalDivider(color = Ds.Line)
             }
+        }
         }
     }
 }

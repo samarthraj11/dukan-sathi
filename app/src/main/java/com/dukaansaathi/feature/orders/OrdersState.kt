@@ -10,6 +10,7 @@ data class OrdersState(
     val orders: List<Order>,
     val filter: String = ALL_DISTRIBUTORS,
     val error: String = "",
+    val refreshing: Boolean = false,
 ) {
     val active: List<Distributor> get() = distributors.filter { it.status == DistributorStatus.Active }
     private val thisMonth: List<Order>

@@ -10,12 +10,12 @@ class OrdersViewModel(private val repository: DukaanRepository) : ViewModel(), O
     override val container = orbitContainer<OrdersState, Nothing>(OrdersState(repository.distributors(), repository.orders()))
 
     fun refresh() = intent {
-        reduce { state.copy(distributors = repository.distributors(), orders = repository.orders(), error = "") }
+        reduce { state.copy(distributors = repository.distributors(), orders = repository.orders(), error = "", refreshing = true) }
         try {
             repository.sync()
-            reduce { state.copy(distributors = repository.distributors(), orders = repository.orders()) }
+            reduce { state.copy(distributors = repository.distributors(), orders = repository.orders(), refreshing = false) }
         } catch (e: ApiError) {
-            reduce { state.copy(error = e.message) }
+            reduce { state.copy(error = e.message, refreshing = false) }
         }
     }
     fun setFilter(filter: String) = intent { reduce { state.copy(filter = filter) } }

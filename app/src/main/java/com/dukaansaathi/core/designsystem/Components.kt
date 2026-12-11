@@ -478,3 +478,26 @@ fun PinInput(
 
 /** Icon for the Cart's payment chip lives here so screens share one import. */
 val WalletIcon: ImageVector = Icons.Outlined.AccountBalanceWallet
+
+/** Pull down to reload. The spinner uses the app's own soft colours. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun PullToRefresh(refreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val state = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = onRefresh,
+        modifier = modifier,
+        state = state,
+        indicator = {
+            androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
+                state = state,
+                isRefreshing = refreshing,
+                modifier = Modifier.align(Alignment.TopCenter),
+                containerColor = Color.White,
+                color = Ds.Primary,
+            )
+        },
+        content = { content() },
+    )
+}
