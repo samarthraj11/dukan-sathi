@@ -74,6 +74,9 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
     val active = state.activeOrder
 
     Column(Modifier.fillMaxSize()) {
+        // The whole page scrolls as one, so a pull from the top band reloads it.
+        PullToRefresh(state.loading, vm::refresh, Modifier.weight(1f)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         // Header band: who I am, who I order from, and where my order is.
         Column(
             Modifier
@@ -146,12 +149,8 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
             }
         }
 
-        PullToRefresh(state.loading, vm::refresh, Modifier.weight(1f)) {
         Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 16.dp),
+            Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             Column {
@@ -177,6 +176,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                     }
                 }
             }
+        }
         }
         }
 
