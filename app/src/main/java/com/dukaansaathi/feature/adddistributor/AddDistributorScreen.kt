@@ -197,7 +197,7 @@ private fun PinSheet(d: FoundDistributor, state: AddDistributorState, vm: AddDis
         ) {
             Text(d.name, fontFamily = Yatra, fontSize = 30.sp, lineHeight = 34.sp)
             Text("Enter the 4-digit PIN they gave you.", fontSize = 20.sp, color = Ds.Sub)
-            PinInput(state.pin, vm::setPin)
+            PinInput(state.pin, vm::setPin, onDone = vm::join)
             if (state.pinError.isNotEmpty()) {
                 Text(state.pinError, color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
             }

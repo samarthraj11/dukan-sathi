@@ -1,5 +1,6 @@
 package com.dukaansaathi.core.designsystem
 
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.Visibility
@@ -414,7 +415,7 @@ fun PinBlanks(value: String, length: Int = PIN_LENGTH, reveal: Boolean = false) 
  * the boxes, so tapping them brings the keyboard back. The view model empties [value] after a wrong PIN.
  */
 @Composable
-fun PinInput(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, length: Int = PIN_LENGTH) {
+fun PinInput(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, length: Int = PIN_LENGTH, onDone: () -> Unit = {}) {
     val focus = remember { FocusRequester() }
     // Held here so every key press shows at once; the view model answers a frame late.
     var text by remember { mutableStateOf(value) }
@@ -438,6 +439,8 @@ fun PinInput(value: String, onChange: (String) -> Unit, modifier: Modifier = Mod
                 textStyle = TextStyle(color = Color.Transparent),
                 cursorBrush = SolidColor(Color.Transparent),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
+                // The keyboard's Done key does what the button below does, instead of only closing the keyboard.
+                keyboardActions = KeyboardActions(onDone = { onDone() }),
             )
         }
         Box(

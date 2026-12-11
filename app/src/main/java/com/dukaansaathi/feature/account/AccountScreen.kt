@@ -115,7 +115,7 @@ private fun DeleteSheet(state: AccountState, vm: AccountViewModel) {
                 color = Ds.Sub,
                 lineHeight = 28.sp,
             )
-            PinInput(state.pin, vm::setPin)
+            PinInput(state.pin, vm::setPin, onDone = vm::confirmDelete)
             if (state.deleteError.isNotEmpty()) {
                 Text(state.deleteError, color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
             }
