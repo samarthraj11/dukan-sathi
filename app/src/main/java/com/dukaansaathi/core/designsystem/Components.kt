@@ -1,5 +1,6 @@
 package com.dukaansaathi.core.designsystem
 
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.material.icons.outlined.ShoppingCart
@@ -415,13 +416,28 @@ fun PinBlanks(value: String, length: Int = PIN_LENGTH, reveal: Boolean = false) 
  * the boxes, so tapping them brings the keyboard back. The view model empties [value] after a wrong PIN.
  */
 @Composable
-fun PinInput(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, length: Int = PIN_LENGTH, onDone: () -> Unit = {}) {
+fun PinInput(
+    value: String,
+    onChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    length: Int = PIN_LENGTH,
+    onDone: () -> Unit = {},
+    // Goes on by itself once the last digit is typed, for keyboards with no Done key. Not for risky steps.
+    autoDone: Boolean = false,
+) {
     val focus = remember { FocusRequester() }
     // Held here so every key press shows at once; the view model answers a frame late.
     var text by remember { mutableStateOf(value) }
     LaunchedEffect(value) { if (value.isEmpty()) text = "" }
     LaunchedEffect(Unit) { focus.requestFocus() }
     var reveal by remember { mutableStateOf(false) }
+    var filled by remember { mutableStateOf(0) }
+    LaunchedEffect(filled) {
+        if (filled > 0) {
+            delay(180) // long enough to see the last digit land
+            onDone()
+        }
+    }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) {
             PinBlanks(text, length, reveal)
@@ -432,6 +448,7 @@ fun PinInput(value: String, onChange: (String) -> Unit, modifier: Modifier = Mod
                     if (clean != text) {
                         text = clean
                         onChange(clean)
+                        if (autoDone && clean.length == length) filled++
                     }
                 },
                 modifier = Modifier.matchParentSize().focusRequester(focus).semantics { password(); contentDescription = "PIN" },

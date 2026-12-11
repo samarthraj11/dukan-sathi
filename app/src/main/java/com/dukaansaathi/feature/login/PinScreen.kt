@@ -103,7 +103,7 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onForgot: () -> Unit, onSign
             }
 
             // A fresh input for the confirm step, so the keyboard stays up and starts empty.
-            key(state.confirming) { PinInput(pin, vm::setPin, Modifier.padding(top = 28.dp), onDone = vm::submit) }
+            key(state.confirming) { PinInput(pin, vm::setPin, Modifier.padding(top = 28.dp), onDone = vm::submit, autoDone = true) }
 
             if (error.isNotEmpty()) {
                 Text(error, Modifier.padding(top = 12.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)

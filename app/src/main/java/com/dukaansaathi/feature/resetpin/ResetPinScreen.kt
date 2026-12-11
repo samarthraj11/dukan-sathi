@@ -86,8 +86,8 @@ fun ResetPinScreen(vm: ResetPinViewModel, onBack: () -> Unit, onSignedIn: () -> 
 
             // A fresh input per step, so the keyboard stays up and starts empty.
             key(state.step) {
-                if (onCodeStep) PinInput(state.code, vm::setCode, Modifier.padding(top = 28.dp), length = RESET_CODE_LENGTH, onDone = vm::next)
-                else PinInput(state.pin, vm::setPin, Modifier.padding(top = 28.dp), onDone = vm::submit)
+                if (onCodeStep) PinInput(state.code, vm::setCode, Modifier.padding(top = 28.dp), length = RESET_CODE_LENGTH, onDone = vm::next, autoDone = true)
+                else PinInput(state.pin, vm::setPin, Modifier.padding(top = 28.dp), onDone = vm::submit, autoDone = true)
             }
 
             if (state.error.isNotEmpty()) {
