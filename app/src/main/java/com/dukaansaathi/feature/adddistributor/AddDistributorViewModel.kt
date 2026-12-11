@@ -9,17 +9,17 @@ import kotlinx.coroutines.delay
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
-private const val MIN_SEARCH = 2
 private const val TYPING_PAUSE_MS = 350L
 
 class AddDistributorViewModel(private val repository: DukaanRepository) :
     ViewModel(), OrbitContainerHost<AddDistributorState, AddDistributorState, AddDistributorSideEffect> {
     override val container = orbitContainer<AddDistributorState, AddDistributorSideEffect>(AddDistributorState())
 
+    /** The list opens with every distributor; typing narrows it. */
+    fun load() = intent { if (state.results.isEmpty()) search(state.query) }
+
     fun setQuery(query: String) = intent {
-        val enough = query.trim().length >= MIN_SEARCH
-        reduce { state.copy(query = query, searching = enough, searchError = "", results = if (enough) state.results else emptyList()) }
-        if (!enough) return@intent
+        reduce { state.copy(query = query, searching = true, searchError = "") }
         delay(TYPING_PAUSE_MS)
         if (state.query != query) return@intent // still typing
         search(query)

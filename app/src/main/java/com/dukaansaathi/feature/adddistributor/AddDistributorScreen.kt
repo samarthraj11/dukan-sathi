@@ -75,7 +75,7 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
     vm.collectSideEffect { if (it is AddDistributorSideEffect.Added) onBack() }
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    LaunchedEffect(Unit) { vm.load() }
     val (query, onQuery) = rememberEndCursorText(state.query, vm::setQuery)
 
     Column(
@@ -129,11 +129,16 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
                 }
                 HorizontalDivider(color = Ds.Line)
             }
-            val nothing = state.results.isEmpty() && state.searchError.isEmpty() && state.query.trim().length >= 2
+            val nothing = state.results.isEmpty() && state.searchError.isEmpty()
             if (nothing) {
                 item {
                     if (state.searching) Loader(Modifier.padding(vertical = 28.dp))
-                    else Text("No distributor with that name.", Modifier.padding(vertical = 18.dp), fontSize = 20.sp, color = Ds.Sub)
+                    else Text(
+                        if (state.query.isBlank()) "No distributors yet." else "No distributor with that name.",
+                        Modifier.padding(vertical = 18.dp),
+                        fontSize = 20.sp,
+                        color = Ds.Sub,
+                    )
                 }
             }
         }
