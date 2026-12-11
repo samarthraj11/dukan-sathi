@@ -128,7 +128,7 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String) -> Uni
                 }
             }
 
-            Text(tr("Your mobile number", "आपका मोबाइल नंबर"), Modifier.padding(top = 32.dp, bottom = 8.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            Text(tr("Mobile number / ID", "मोबाइल नंबर / आईडी"), Modifier.padding(top = 32.dp, bottom = 8.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             PhoneField(state.phone, vm::setPhone, "98765 43210") { vm.continueToPin() }
             if (state.isNew) NameField(state.name, vm::setName) { vm.continueToPin() }
             Text(tr("Next you will set a 4-digit PIN. No OTP needed.", "आगे आप 4 अंकों का पिन बनाएँगे। ओटीपी की ज़रूरत नहीं।"), Modifier.padding(top = 8.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)
