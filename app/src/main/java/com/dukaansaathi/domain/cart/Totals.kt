@@ -1,5 +1,6 @@
 package com.dukaansaathi.domain.cart
 
+import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.model.Line
 import com.dukaansaathi.core.model.Product
 import com.dukaansaathi.core.model.Qty
@@ -17,4 +18,4 @@ fun totalsOf(items: Map<String, Qty>, catalogue: List<Product>): Totals {
 
 private val indian = NumberFormat.getIntegerInstance(Locale("en", "IN"))
 
-fun pieces(n: Int): String = indian.format(n) + " pcs"
+fun pieces(n: Int): String = indian.format(n) + " " + tr("pcs", "पीस")

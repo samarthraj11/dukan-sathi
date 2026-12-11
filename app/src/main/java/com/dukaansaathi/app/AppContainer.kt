@@ -16,6 +16,7 @@ object AppContainer {
 
     fun initialize(context: Context) {
         if (repo != null) return
+        com.dukaansaathi.core.i18n.AppLanguage.init(context)
         val session = SessionStore(context.applicationContext)
         repo = ApiDukaanRepository(ApiClient(BuildConfig.API_URL) { session.token }, session)
     }

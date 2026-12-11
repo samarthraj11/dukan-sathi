@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.login
 
+import com.dukaansaathi.core.i18n.tr
 import androidx.compose.runtime.key
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.verticalScroll
@@ -70,13 +71,13 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onForgot: () -> Unit, onSign
             Box(
                 Modifier.size(52.dp).clickable { if (state.confirming) vm.backToFirst() else onBack() },
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", Modifier.size(32.dp)) }
+            ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back", "वापस"), Modifier.size(32.dp)) }
 
-            Text(if (returning) "Welcome back" else if (state.confirming) "Confirm your PIN" else "Create your PIN", Modifier.padding(top = 4.dp), fontFamily = Yatra, fontSize = 42.sp, lineHeight = 46.sp)
+            Text(if (returning) tr("Welcome back", "फिर स्वागत है") else if (state.confirming) tr("Confirm your PIN", "अपना PIN पक्का करें") else tr("Create your PIN", "अपना PIN बनाएँ"), Modifier.padding(top = 4.dp), fontFamily = Yatra, fontSize = 42.sp, lineHeight = 46.sp)
             Text(
-                if (returning) "Enter your 4-digit PIN."
-            else if (state.confirming) "Type the same 4 digits again."
-            else "Pick 4 digits you will remember. You will enter it every time you open the app.",
+                if (returning) tr("Enter your 4-digit PIN.", "अपना 4 अंकों का PIN डालें।")
+            else if (state.confirming) tr("Type the same 4 digits again.", "वही 4 अंक फिर से डालें।")
+            else tr("Pick 4 digits you will remember. You will enter it every time you open the app.", "4 ऐसे अंक चुनें जो आपको याद रहें। ऐप खोलने पर हर बार यही डालना होगा।"),
                 Modifier.padding(top = 8.dp),
                 fontSize = 22.sp,
                 color = Ds.Sub,
@@ -93,7 +94,7 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onForgot: () -> Unit, onSign
                 Text(prettyPhone(state.phone), Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Box(Modifier.heightIn(min = 48.dp).clickable(onClick = onBack).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
                     Text(
-                        "Change",
+                        tr("Change", "बदलें"),
                         color = Ds.Primary,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
@@ -112,15 +113,15 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onForgot: () -> Unit, onSign
             if (returning) {
                 Column(Modifier.padding(top = 14.dp)) {
                     Box(Modifier.heightIn(min = 48.dp).clickable(onClick = onForgot), contentAlignment = Alignment.CenterStart) {
-                        Text("Forgot PIN?", color = Ds.Primary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
+                        Text(tr("Forgot PIN?", "PIN भूल गए?"), color = Ds.Primary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
                     }
-                    Text("Your distributor can give you a reset code.", fontSize = 18.sp, color = Ds.Sub)
+                    Text(tr("Your distributor can give you a reset code.", "आपका वितरक आपको रीसेट कोड दे सकता है।"), fontSize = 18.sp, color = Ds.Sub)
                 }
             }
         }
 
         PrimaryButton(
-            if (returning) "Login" else if (state.confirming) "Set PIN and continue" else "Next",
+            if (returning) tr("Login", "लॉगिन") else if (state.confirming) tr("Set PIN and continue", "PIN सेट करें और आगे बढ़ें") else tr("Next", "आगे"),
             onClick = vm::submit,
             enabled = pin.length == PIN_LENGTH,
             loading = state.busy,

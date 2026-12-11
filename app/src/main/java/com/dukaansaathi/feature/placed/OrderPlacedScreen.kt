@@ -1,5 +1,8 @@
 package com.dukaansaathi.feature.placed
 
+import com.dukaansaathi.core.model.OrderStatus
+import com.dukaansaathi.core.i18n.AppLanguage
+import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
 import com.dukaansaathi.domain.cart.pieces
@@ -51,13 +54,13 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
     val state by vm.collectAsState()
     val order = state.order ?: return
     val distributor = state.distributor ?: return
-    val placedAt = SimpleDateFormat("h:mm a", Locale.ENGLISH).format(Date(order.placedAt)).uppercase()
+    val placedAt = SimpleDateFormat("h:mm a", AppLanguage.locale).format(Date(order.placedAt)).uppercase()
     val steps = listOf(
-        TimelineStep("Placed", placedAt, StepState.Done),
-        TimelineStep("Confirmed", "Waiting", StepState.Now),
-        TimelineStep("Packed", "", StepState.Todo),
-        TimelineStep("On the way", "", StepState.Todo),
-        TimelineStep("Delivered", "", StepState.Todo),
+        TimelineStep(OrderStatus.Placed.label, placedAt, StepState.Done),
+        TimelineStep(OrderStatus.Confirmed.label, tr("Waiting", "इंतज़ार"), StepState.Now),
+        TimelineStep(OrderStatus.Packed.label, "", StepState.Todo),
+        TimelineStep(OrderStatus.OnTheWay.label, "", StepState.Todo),
+        TimelineStep(OrderStatus.Delivered.label, "", StepState.Todo),
     )
 
     Column(Modifier.fillMaxSize()) {
@@ -72,7 +75,7 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
             Box(Modifier.size(72.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Check, null, Modifier.size(42.dp), tint = Ds.Green)
             }
-            Text("Order placed", color = Color.White, fontFamily = Yatra, fontSize = 40.sp)
+            Text(tr("Order placed", "ऑर्डर हो गया"), color = Color.White, fontFamily = Yatra, fontSize = 40.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Avatar(distributor.initial, distributor.color, 34.dp)
@@ -89,7 +92,7 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
                 .size(48.dp)
                 .clip(CircleShape)
                 .clickable(onClick = onDone)
-                .semantics { contentDescription = "Close" },
+                .semantics { contentDescription = tr("Close", "बंद करें") },
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Rounded.Close, null, Modifier.size(30.dp), tint = Color.White) }
         }
@@ -100,8 +103,8 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
             Modifier.navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PrimaryButton("Done", onDone)
-            OutlineButton("Go to home", onDone)
+            PrimaryButton(tr("Done", "हो गया"), onDone)
+            OutlineButton(tr("Go to home", "होम पर जाएँ"), onDone)
         }
     }
 }

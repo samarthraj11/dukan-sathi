@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.orders
 
+import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.designsystem.ErrorSheet
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
@@ -66,8 +67,8 @@ fun OrdersScreen(vm: OrdersViewModel, onOpenOrder: (String) -> Unit) {
                 .padding(horizontal = 24.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text("Orders", fontFamily = Yatra, fontSize = 36.sp)
-            Text("This month", Modifier.padding(top = 8.dp), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+            Text(tr("Orders", "ऑर्डर"), fontFamily = Yatra, fontSize = 36.sp)
+            Text(tr("This month", "इस महीने"), Modifier.padding(top = 8.dp), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
             Text(pieces(monthPcs), fontFamily = Yatra, fontSize = 40.sp, lineHeight = 44.sp)
             Row(
                 Modifier
@@ -102,7 +103,7 @@ fun OrdersScreen(vm: OrdersViewModel, onOpenOrder: (String) -> Unit) {
                     .padding(horizontal = 22.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("All", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = if (filter == "all") Color.White else Ds.Ink)
+                Text(tr("All", "सभी"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = if (filter == "all") Color.White else Ds.Ink)
             }
             active.forEach { d ->
                 val selected = filter == d.id
@@ -133,7 +134,7 @@ fun OrdersScreen(vm: OrdersViewModel, onOpenOrder: (String) -> Unit) {
                     Avatar(d.initial, d.color, 50.dp)
                     Column(Modifier.weight(1f)) {
                         Text(d.name, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
-                        Text("${o.number}, ${if (o.date == "Today") "today" else o.date}", fontSize = 17.sp, color = Ds.Sub)
+                        Text("${o.number}, ${o.whenText}", fontSize = 17.sp, color = Ds.Sub)
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(pieces(o.pcs), fontSize = 22.sp, fontWeight = FontWeight.Bold)

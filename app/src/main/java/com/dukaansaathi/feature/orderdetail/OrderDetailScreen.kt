@@ -1,5 +1,7 @@
 package com.dukaansaathi.feature.orderdetail
 
+import com.dukaansaathi.core.i18n.dayAndTimeText
+import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.designsystem.ErrorSheet
 import com.dukaansaathi.core.designsystem.Loader
 import androidx.compose.foundation.background
@@ -68,7 +70,7 @@ fun OrderDetailScreen(vm: OrderDetailViewModel, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(Modifier.size(52.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", Modifier.size(32.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back", "वापस"), Modifier.size(32.dp))
             }
             if (order != null) {
                 Row(
@@ -78,7 +80,7 @@ fun OrderDetailScreen(vm: OrderDetailViewModel, onBack: () -> Unit) {
                 ) {
                     if (distributor != null) Avatar(distributor.initial, distributor.color, 50.dp)
                     Column(Modifier.weight(1f)) {
-                        Text("Order ${order.number}", fontFamily = Yatra, fontSize = 34.sp, lineHeight = 38.sp)
+                        Text(tr("Order ${order.number}", "ऑर्डर ${order.number}"), fontFamily = Yatra, fontSize = 34.sp, lineHeight = 38.sp)
                         Text(
                             listOfNotNull(distributor?.name, dayAndTime(order.placedAt)).joinToString(", "),
                             fontSize = 18.sp,
@@ -103,7 +105,7 @@ fun OrderDetailScreen(vm: OrderDetailViewModel, onBack: () -> Unit) {
             if (detail == null) {
                 if (state.error.isEmpty()) Loader(Modifier.padding(vertical = 32.dp))
             } else {
-                Text("Items", fontFamily = Yatra, fontSize = 26.sp)
+                Text(tr("Items", "सामान"), fontFamily = Yatra, fontSize = 26.sp)
                 detail.lines.forEach { line ->
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 10.dp),
@@ -120,12 +122,12 @@ fun OrderDetailScreen(vm: OrderDetailViewModel, onBack: () -> Unit) {
                     HorizontalDivider(color = Ds.Line)
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                    Text("Total", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    Text(tr("Total", "कुल"), fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     Text(pieces(detail.lines.sumOf { it.pcs }), fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 }
 
                 if (order != null) {
-                    Text("Progress", Modifier.padding(top = 22.dp, bottom = 8.dp), fontFamily = Yatra, fontSize = 26.sp)
+                    Text(tr("Progress", "स्थिति"), Modifier.padding(top = 22.dp, bottom = 8.dp), fontFamily = Yatra, fontSize = 26.sp)
                     OrderTimeline(stepsFor(order, detail.history))
                 }
             }
@@ -133,7 +135,7 @@ fun OrderDetailScreen(vm: OrderDetailViewModel, onBack: () -> Unit) {
     }
 }
 
-private fun dayAndTime(time: Long) = SimpleDateFormat("d MMM, h:mm a", Locale.ENGLISH).format(Date(time))
+private fun dayAndTime(time: Long) = dayAndTimeText(time)
 
 private fun timeOf(history: List<OrderStepAt>, status: OrderStatus) =
     history.firstOrNull { it.status == status }?.let { dayAndTime(it.at) }.orEmpty()
@@ -152,7 +154,7 @@ private fun stepsFor(order: Order, history: List<OrderStepAt>): List<TimelineSte
     return MAIN_STEPS.map { status ->
         when {
             status.step <= now -> TimelineStep(status.label, timeOf(history, status), StepState.Done)
-            status.step == now + 1 -> TimelineStep(status.label, "Waiting", StepState.Now)
+            status.step == now + 1 -> TimelineStep(status.label, tr("Waiting", "इंतज़ार"), StepState.Now)
             else -> TimelineStep(status.label, "", StepState.Todo)
         }
     }

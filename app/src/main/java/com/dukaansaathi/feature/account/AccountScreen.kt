@@ -1,5 +1,8 @@
 package com.dukaansaathi.feature.account
 
+import androidx.compose.foundation.border
+import com.dukaansaathi.core.i18n.AppLanguage
+import com.dukaansaathi.core.i18n.tr
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.graphics.Color
@@ -67,7 +70,7 @@ fun AccountScreen(vm: AccountViewModel, onLogout: () -> Unit) {
         }
 
         Column(Modifier.weight(1f).padding(horizontal = 24.dp, vertical = 22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("My distributors", fontFamily = Yatra, fontSize = 26.sp)
+            Text(tr("My distributors", "मेरे वितरक"), fontFamily = Yatra, fontSize = 26.sp)
             Column {
                 state.distributors.forEach { d ->
                     Row(
@@ -81,11 +84,16 @@ fun AccountScreen(vm: AccountViewModel, onLogout: () -> Unit) {
                     HorizontalDivider(color = Ds.Line)
                 }
             }
-            Text("Ledger, payments and returns are coming soon.", fontSize = 19.sp, color = Ds.Sub)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(tr("Language", "भाषा"), Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                LanguageChip("English", !AppLanguage.hindi) { AppLanguage.choose(false) }
+                LanguageChip("हिन्दी", AppLanguage.hindi) { AppLanguage.choose(true) }
+            }
+            Text(tr("Ledger, payments and returns are coming soon.", "खाता-बही, भुगतान और वापसी जल्द आ रहे हैं।"), fontSize = 19.sp, color = Ds.Sub)
             Spacer(Modifier.weight(1f))
-            OutlineButton("Log out", vm::logOut)
+            OutlineButton(tr("Log out", "लॉग आउट"), vm::logOut)
             Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = vm::openDelete), contentAlignment = Alignment.Center) {
-                Text("Delete account", color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
+                Text(tr("Delete account", "खाता हटाएँ"), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
             }
         }
     }
@@ -108,9 +116,9 @@ private fun DeleteSheet(state: AccountState, vm: AccountViewModel) {
                 .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("Delete your account?", fontFamily = Yatra, fontSize = 30.sp, lineHeight = 34.sp)
+            Text(tr("Delete your account?", "अपना खाता हटाएँ?"), fontFamily = Yatra, fontSize = 30.sp, lineHeight = 34.sp)
             Text(
-                "This removes your number, name and PIN for good. Orders that are still open are cancelled. Enter your PIN to confirm.",
+                tr("This removes your number, name and PIN for good. Orders that are still open are cancelled. Enter your PIN to confirm.", "इससे आपका नंबर, नाम और PIN हमेशा के लिए हट जाएँगे। जो ऑर्डर चल रहे हैं वे रद्द हो जाएँगे। पक्का करने के लिए अपना PIN डालें।"),
                 fontSize = 20.sp,
                 color = Ds.Sub,
                 lineHeight = 28.sp,
@@ -120,14 +128,31 @@ private fun DeleteSheet(state: AccountState, vm: AccountViewModel) {
                 Text(state.deleteError, color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
             }
             PrimaryButton(
-                "Delete account",
+                tr("Delete account", "खाता हटाएँ"),
                 onClick = vm::confirmDelete,
                 enabled = state.pin.length == PIN_LENGTH,
                 loading = state.deleting,
                 height = 62.dp,
                 color = Ds.Stamp,
             )
-            OutlineButton("Keep my account", vm::closeDelete)
+            OutlineButton(tr("Keep my account", "मेरा खाता रखें"), vm::closeDelete)
         }
+    }
+}
+
+@Composable
+private fun LanguageChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(23.dp)
+    Box(
+        Modifier
+            .heightIn(min = 46.dp)
+            .clip(shape)
+            .background(if (selected) Ds.Primary else Color.White)
+            .then(if (selected) Modifier else Modifier.border(2.dp, Ds.LineStrong, shape))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = if (selected) Color.White else Ds.Ink)
     }
 }

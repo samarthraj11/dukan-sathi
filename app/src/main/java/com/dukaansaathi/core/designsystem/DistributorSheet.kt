@@ -1,5 +1,6 @@
 package com.dukaansaathi.core.designsystem
 
+import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.ui.theme.Ds
 import com.dukaansaathi.ui.theme.Mukta
 import com.dukaansaathi.ui.theme.Yatra
@@ -65,7 +66,7 @@ fun DistributorSheet(
                 .padding(start = 24.dp, end = 24.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Order from", fontFamily = Yatra, fontSize = 30.sp, modifier = Modifier.padding(bottom = 2.dp))
+            Text(tr("Order from", "इनसे ऑर्डर करें"), fontFamily = Yatra, fontSize = 30.sp, modifier = Modifier.padding(bottom = 2.dp))
 
             distributors.forEach { d ->
                 val selected = d.id == selectedId
@@ -130,7 +131,7 @@ fun DistributorSheet(
             }
 
             OutlineButton(
-                "Add distributor",
+                tr("Add distributor", "वितरक जोड़ें"),
                 onClick = onAdd,
                 height = 60.dp,
                 modifier = Modifier.padding(top = 4.dp),

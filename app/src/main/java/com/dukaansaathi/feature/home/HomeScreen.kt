@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.home
 
+import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.designsystem.ErrorSheet
 import androidx.compose.ui.platform.LocalContext
 import android.net.Uri
@@ -98,7 +99,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (active != null) {
-                    Text("Order ${active.number}", fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                    Text(tr("Order ${active.number}", "ऑर्डर ${active.number}"), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                     Text(active.status.label, fontFamily = Yatra, fontSize = 38.sp, lineHeight = 42.sp)
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         repeat(5) { n ->
@@ -113,16 +114,16 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                     }
                 } else {
                     Text(distributor.name, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
-                    Text(if (state.history.isEmpty()) "No orders yet" else "All done", fontFamily = Yatra, fontSize = 38.sp, lineHeight = 42.sp)
+                    Text(if (state.history.isEmpty()) tr("No orders yet", "अभी कोई ऑर्डर नहीं") else tr("All done", "सब पूरा"), fontFamily = Yatra, fontSize = 38.sp, lineHeight = 42.sp)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         when (active?.status) {
-                            null -> "Ready to order"
-                            OrderStatus.Placed -> "Waiting to confirm"
-                            OrderStatus.Confirmed -> "Being packed soon"
-                            OrderStatus.Packed -> "Ready to leave"
-                            else -> "Coming to you"
+                            null -> tr("Ready to order", "ऑर्डर के लिए तैयार")
+                            OrderStatus.Placed -> tr("Waiting to confirm", "पक्का होने का इंतज़ार")
+                            OrderStatus.Confirmed -> tr("Being packed soon", "जल्द पैक होगा")
+                            OrderStatus.Packed -> tr("Ready to leave", "निकलने को तैयार")
+                            else -> tr("Coming to you", "आपके पास आ रहा है")
                         },
                         fontSize = 21.sp,
                         fontWeight = FontWeight.Bold,
@@ -137,7 +138,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                                 val number = distributor.phone.filter { it.isDigit() }.takeLast(10)
                                 context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:+91$number")))
                             }
-                            .semantics { contentDescription = "Call ${distributor.name}" },
+                            .semantics { contentDescription = tr("Call ${distributor.name}", "${distributor.name} को फ़ोन करें") },
                         contentAlignment = Alignment.Center,
                     ) { Icon(Icons.Rounded.Phone, null, Modifier.size(24.dp), tint = Color.White) }
                 }
@@ -152,9 +153,9 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             Column {
-                Text("Order history", fontFamily = Yatra, fontSize = 26.sp, modifier = Modifier.padding(bottom = 4.dp))
+                Text(tr("Order history", "ऑर्डर का इतिहास"), fontFamily = Yatra, fontSize = 26.sp, modifier = Modifier.padding(bottom = 4.dp))
                 if (state.history.isEmpty()) {
-                    Text("No orders yet.", Modifier.padding(vertical = 12.dp), fontSize = 20.sp, color = Ds.Sub)
+                    Text(tr("No orders yet.", "अभी कोई ऑर्डर नहीं।"), Modifier.padding(vertical = 12.dp), fontSize = 20.sp, color = Ds.Sub)
                 }
                 state.history.forEachIndexed { index, o ->
                     if (index > 0) HorizontalDivider(color = Ds.Line)
@@ -165,7 +166,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(o.number, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
-                            Text(if (o.date == "Today") "today" else o.date, fontSize = 17.sp, color = Ds.Sub)
+                            Text(o.whenText, fontSize = 17.sp, color = Ds.Sub)
                         }
                         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(pieces(o.pcs), fontSize = 22.sp, fontWeight = FontWeight.Bold)

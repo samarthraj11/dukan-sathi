@@ -1,5 +1,7 @@
 package com.dukaansaathi.core.model
 
+import com.dukaansaathi.core.i18n.dayText
+import com.dukaansaathi.core.i18n.tr
 import androidx.compose.ui.graphics.Color
 
 enum class DistributorStatus { Active, Pending, Rejected }
@@ -41,14 +43,16 @@ data class Product(
 }
 
 /** [step] is the position on the five-step progress line; 0 for orders that were dropped. */
-enum class OrderStatus(val label: String, val step: Int) {
-    Placed("Placed", 1),
-    Confirmed("Confirmed", 2),
-    Packed("Packed", 3),
-    OnTheWay("On the way", 4),
-    Delivered("Delivered", 5),
-    Rejected("Rejected", 0),
-    Cancelled("Cancelled", 0);
+enum class OrderStatus(private val english: String, private val hindi: String, val step: Int) {
+    Placed("Placed", "ऑर्डर मिला", 1),
+    Confirmed("Confirmed", "पक्का हुआ", 2),
+    Packed("Packed", "पैक हुआ", 3),
+    OnTheWay("On the way", "रास्ते में", 4),
+    Delivered("Delivered", "पहुँच गया", 5),
+    Rejected("Rejected", "अस्वीकार", 0),
+    Cancelled("Cancelled", "रद्द", 0);
+
+    val label: String get() = tr(english, hindi)
 
     val isDropped: Boolean get() = step == 0
     val isOpen: Boolean get() = step in 1..4
@@ -58,11 +62,15 @@ data class Order(
     val id: String,
     val distributorId: String,
     val number: String,
-    val date: String,
     val pcs: Int,
     val status: OrderStatus,
     val placedAt: Long,
-)
+) {
+    val date: String get() = dayText(placedAt)
+
+    /** For a sentence: "today", or the date. */
+    val whenText: String get() = if (date == tr("Today", "आज")) tr("today", "आज") else date
+}
 
 /** One product line of an order, with the numbers as ordered. */
 data class OrderLine(val name: String, val size: String, val qty: Qty, val pcs: Int, val art: Art)
@@ -76,8 +84,8 @@ data class OrderDetail(val order: Order, val lines: List<OrderLine>, val history
 data class Qty(val peti: Int = 0, val bundle: Int = 0) {
     val isEmpty: Boolean get() = peti == 0 && bundle == 0
     fun label(): String = listOfNotNull(
-        peti.takeIf { it > 0 }?.let { "$it peti" },
-        bundle.takeIf { it > 0 }?.let { "$it bundle" },
+        peti.takeIf { it > 0 }?.let { "$it " + tr("peti", "पेटी") },
+        bundle.takeIf { it > 0 }?.let { "$it " + tr("bundle", "बंडल") },
     ).joinToString(" + ")
 }
 

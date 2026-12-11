@@ -1,5 +1,6 @@
 package com.dukaansaathi.core.designsystem
 
+import com.dukaansaathi.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,10 +62,10 @@ fun ErrorSheet(error: String, onRetry: () -> Unit) {
             Box(Modifier.size(64.dp).clip(CircleShape).background(Ds.GoldTint), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.ErrorOutline, null, Modifier.size(38.dp), tint = Ds.Stamp)
             }
-            Text("That did not work", fontFamily = Yatra, fontSize = 32.sp, textAlign = TextAlign.Center)
+            Text(tr("That did not work", "यह नहीं हो पाया"), fontFamily = Yatra, fontSize = 32.sp, textAlign = TextAlign.Center)
             Text(error, fontSize = 21.sp, color = Ds.Sub, textAlign = TextAlign.Center, lineHeight = 29.sp, fontWeight = FontWeight.Medium)
-            PrimaryButton("Try again", onClick = { shown = false; onRetry() }, height = 62.dp, modifier = Modifier.padding(top = 6.dp))
-            OutlineButton("Close", onClick = { shown = false }, height = 56.dp)
+            PrimaryButton(tr("Try again", "फिर कोशिश करें"), onClick = { shown = false; onRetry() }, height = 62.dp, modifier = Modifier.padding(top = 6.dp))
+            OutlineButton(tr("Close", "बंद करें"), onClick = { shown = false }, height = 56.dp)
         }
     }
 }

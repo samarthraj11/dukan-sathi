@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.cart
 
+import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.designsystem.ErrorSheet
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
@@ -69,9 +70,9 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Box(Modifier.size(52.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back to catalogue", Modifier.size(32.dp))
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back to catalogue", "सामान की सूची पर वापस"), Modifier.size(32.dp))
                 }
-                Text("Cart", fontFamily = Yatra, fontSize = 36.sp)
+                Text(tr("Cart", "कार्ट"), fontFamily = Yatra, fontSize = 36.sp)
             }
             if (distributor != null) {
                 Row(
@@ -90,9 +91,9 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
 
         if (t.lines.isEmpty()) {
             Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Your cart is empty.", fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+                Text(tr("Your cart is empty.", "आपका कार्ट खाली है।"), fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(20.dp))
-                PrimaryButton("Open catalogue", onOpenCatalogue)
+                PrimaryButton(tr("Open catalogue", "सामान देखें"), onOpenCatalogue)
             }
         } else {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -101,11 +102,11 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
                         Modifier
                             .heightIn(min = 48.dp)
                             .clickable(onClick = vm::clearCart)
-                            .semantics { contentDescription = "Clear cart" }
+                            .semantics { contentDescription = tr("Clear cart", "कार्ट खाली करें") }
                             .padding(horizontal = 4.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("Clear cart", color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
+                        Text(tr("Clear cart", "कार्ट खाली करें"), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
                     }
                 }
                 HorizontalDivider(color = Ds.Line)
@@ -116,28 +117,28 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
                             ProductArt(product.art, Modifier.size(60.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(product.name, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
-                                Text("${line.qty.label()}, ${line.pcs} pcs", fontSize = 18.sp, color = Ds.Sub, lineHeight = 22.sp)
+                                Text("${line.qty.label()}, ${line.pcs} " + tr("pcs", "पीस"), fontSize = 18.sp, color = Ds.Sub, lineHeight = 22.sp)
                             }
                         }
-                        CartUnitRow("Peti", line.qty.peti, product) { vm.setQty(product.id, line.qty.copy(peti = it.coerceAtLeast(0))) }
-                        CartUnitRow("Bundle", line.qty.bundle, product) { vm.setQty(product.id, line.qty.copy(bundle = it.coerceAtLeast(0))) }
+                        CartUnitRow(tr("Peti", "पेटी"), line.qty.peti, product) { vm.setQty(product.id, line.qty.copy(peti = it.coerceAtLeast(0))) }
+                        CartUnitRow(tr("Bundle", "बंडल"), line.qty.bundle, product) { vm.setQty(product.id, line.qty.copy(bundle = it.coerceAtLeast(0))) }
                     }
                     HorizontalDivider(color = Ds.Line)
                 }
 
                 Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                    Text("Total", fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                    Text(tr("Total", "कुल"), fontSize = 34.sp, fontWeight = FontWeight.Bold)
                     Text(pieces(t.pcs), fontSize = 34.sp, fontWeight = FontWeight.Bold)
                 }
 
                 Row(Modifier.padding(top = 10.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    InfoChip("On delivery", WalletIcon, Ds.Soft, Ds.Ink, Modifier.weight(1f))
+                    InfoChip(tr("On delivery", "डिलीवरी पर"), WalletIcon, Ds.Soft, Ds.Ink, Modifier.weight(1f))
                 }
             }
 
             Spacer(Modifier.height(12.dp))
             PrimaryButton(
-                "Place order",
+                tr("Place order", "ऑर्डर करें"),
                 onClick = vm::placeOrder,
                 loading = state.placing,
                 height = 70.dp,

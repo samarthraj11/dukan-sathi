@@ -1,5 +1,7 @@
 package com.dukaansaathi.data.remote
 
+import com.dukaansaathi.core.i18n.AppLanguage
+import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.domain.repository.ApiError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -41,14 +43,32 @@ class ApiClient(private val baseUrl: String, private val token: () -> String) {
                 connection.disconnect()
             }
         } catch (e: IOException) {
-            throw ApiError("offline", "Cannot connect. Check internet and try again.")
+            throw ApiError("offline", tr("Cannot connect. Check internet and try again.", "कनेक्ट नहीं हो पा रहा। इंटरनेट जाँचकर फिर कोशिश करें।"))
         }
     }
 
     private fun errorFrom(text: String): ApiError = try {
         val json = JSONObject(text)
-        ApiError(json.getString("code"), json.getString("message"))
+        json.getString("code").let { code -> ApiError(code, hindiMessage(code) ?: json.getString("message")) }
     } catch (e: JSONException) {
-        ApiError("server", "Something went wrong. Try again.")
+        ApiError("server", tr("Something went wrong. Try again.", "कुछ गड़बड़ हो गई। फिर कोशिश करें।"))
+    }
+
+    /** The server writes English. For the messages a shop meets most, Hindi readers get Hindi. */
+    private fun hindiMessage(code: String): String? {
+        if (!AppLanguage.hindi) return null
+        return when (code) {
+            "wrong_pin" -> "नंबर या PIN गलत है"
+            "locked" -> "बहुत ज़्यादा गलत PIN। 15 मिनट बाद फिर कोशिश करें।"
+            "already_registered" -> "इस नंबर का PIN पहले से बना है। लॉगिन करें।"
+            "distributor_number" -> "यह वितरक का नंबर है। लॉगिन के लिए हमसे संपर्क करें।"
+            "wrong_reset_code" -> "कोड गलत है या पुराना हो गया। अपने वितरक से नया कोड माँगें।"
+            "wrong_join_pin" -> "गलत PIN। अपने वितरक से पूछें।"
+            "blocked" -> "इस वितरक ने आपकी दुकान से ऑर्डर बंद कर दिए हैं"
+            "not_approved" -> "पहले वितरक को उसके PIN से जोड़ें"
+            "empty_order" -> "पहले ऑर्डर में कुछ जोड़ें"
+            "signed_out" -> "कृपया फिर से लॉगिन करें"
+            else -> null
+        }
     }
 }

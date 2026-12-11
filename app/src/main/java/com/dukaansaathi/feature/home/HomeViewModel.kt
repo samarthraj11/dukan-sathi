@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.home
 
+import com.dukaansaathi.core.i18n.tr
 import androidx.lifecycle.ViewModel
 import com.dukaansaathi.domain.repository.ApiError
 import com.dukaansaathi.domain.repository.DukaanRepository
@@ -13,7 +14,7 @@ class HomeViewModel(private val repository: DukaanRepository) : ViewModel(), Orb
         val distributor = repository.selectedDistributor()
         val history = repository.orders().filter { it.distributorId == distributor?.id }
         return HomeState(
-            shopName = repository.shopName().ifEmpty { "My shop" },
+            shopName = repository.shopName().ifEmpty { tr("My shop", "मेरी दुकान") },
             distributor = distributor,
             distributors = repository.distributors(),
             activeOrder = history.firstOrNull { it.status.isOpen },

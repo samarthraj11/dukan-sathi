@@ -1,5 +1,6 @@
 package com.dukaansaathi.core.designsystem
 
+import com.dukaansaathi.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,21 +51,21 @@ fun QuantitySheet(product: Product, qty: Qty, onChange: (Qty) -> Unit, onDismiss
                 ProductArt(product.art, Modifier.size(64.dp))
                 Column {
                     Text(product.name, fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp)
-                    Text("${product.size}, bundle of $PCS_PER_BUNDLE", fontSize = 18.sp, color = Ds.Sub)
+                    Text(tr("${product.size}, bundle of $PCS_PER_BUNDLE", "${product.size}, $PCS_PER_BUNDLE का बंडल"), fontSize = 18.sp, color = Ds.Sub)
                 }
             }
             HorizontalDivider(color = Ds.Line)
 
             UnitRow(
-                title = "Peti",
-                note = "$BUNDLES_PER_PETI bundles, $PCS_PER_PETI pcs",
+                title = tr("Peti", "पेटी"),
+                note = tr("$BUNDLES_PER_PETI bundles, $PCS_PER_PETI pcs", "$BUNDLES_PER_PETI बंडल, $PCS_PER_PETI पीस"),
                 count = qty.peti,
                 product = product,
                 onCount = { onChange(qty.copy(peti = it.coerceAtLeast(0))) },
             )
             UnitRow(
-                title = "Bundle",
-                note = "$PCS_PER_BUNDLE pcs",
+                title = tr("Bundle", "बंडल"),
+                note = tr("$PCS_PER_BUNDLE pcs", "$PCS_PER_BUNDLE पीस"),
                 count = qty.bundle,
                 product = product,
                 onCount = { onChange(qty.copy(bundle = it.coerceAtLeast(0))) },
@@ -80,13 +81,13 @@ fun QuantitySheet(product: Product, qty: Qty, onChange: (Qty) -> Unit, onDismiss
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column {
-                    Text("Total", fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                    Text(if (qty.isEmpty) "Nothing added yet" else qty.label(), fontSize = 18.sp, color = Ds.Sub)
+                    Text(tr("Total", "कुल"), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                    Text(if (qty.isEmpty) tr("Nothing added yet", "अभी कुछ नहीं जोड़ा") else qty.label(), fontSize = 18.sp, color = Ds.Sub)
                 }
-                Text("${product.pcs(qty)} pcs", fontFamily = Yatra, fontSize = 34.sp, lineHeight = 38.sp)
+                Text("${product.pcs(qty)} " + tr("pcs", "पीस"), fontFamily = Yatra, fontSize = 34.sp, lineHeight = 38.sp)
             }
 
-            PrimaryButton("Done", onDismiss, height = 62.dp)
+            PrimaryButton(tr("Done", "हो गया"), onDismiss, height = 62.dp)
         }
     }
 }

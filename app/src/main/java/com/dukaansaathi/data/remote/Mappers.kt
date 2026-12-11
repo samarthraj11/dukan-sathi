@@ -51,7 +51,6 @@ fun JSONObject.toOrder(): Order {
         id = getLong("id").toString(),
         distributorId = getLong("distributorId").toString(),
         number = "#${getInt("number")}",
-        date = dayLabel(placedAt),
         pcs = getInt("pcs"),
         status = statusOf(getString("status")),
         placedAt = placedAt,
@@ -78,11 +77,4 @@ private fun parseInstant(text: String): Long {
     val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US)
     format.timeZone = TimeZone.getTimeZone("UTC")
     return format.parse(text.take(19))!!.time
-}
-
-private fun dayLabel(time: Long): String {
-    val then = Calendar.getInstance().apply { timeInMillis = time }
-    val now = Calendar.getInstance()
-    val today = then.get(Calendar.YEAR) == now.get(Calendar.YEAR) && then.get(Calendar.DAY_OF_YEAR) == now.get(Calendar.DAY_OF_YEAR)
-    return if (today) "Today" else SimpleDateFormat("EEE d MMM", Locale.ENGLISH).format(then.time)
 }

@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.account
 
+import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.domain.repository.ApiError
 import com.dukaansaathi.core.designsystem.PIN_LENGTH
 import androidx.lifecycle.ViewModel
@@ -10,7 +11,7 @@ import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 class AccountViewModel(private val repository: DukaanRepository) : ViewModel(), OrbitContainerHost<AccountState, AccountState, AccountSideEffect> {
     override val container = orbitContainer<AccountState, AccountSideEffect>(
-        AccountState(repository.shopName().ifEmpty { "My shop" }, repository.phone(), repository.distributors().filter { it.status == DistributorStatus.Active }),
+        AccountState(repository.shopName().ifEmpty { tr("My shop", "मेरी दुकान") }, repository.phone(), repository.distributors().filter { it.status == DistributorStatus.Active }),
     )
 
     fun openDelete() = intent { reduce { state.copy(deleteOpen = true, pin = "", deleteError = "") } }
@@ -29,7 +30,7 @@ class AccountViewModel(private val repository: DukaanRepository) : ViewModel(), 
             repository.deleteAccount(state.pin)
             postSideEffect(AccountSideEffect.LoggedOut)
         } catch (e: ApiError) {
-            val message = if (e.code == "wrong_pin") "Wrong PIN. Try again." else e.message
+            val message = if (e.code == "wrong_pin") tr("Wrong PIN. Try again.", "गलत PIN। फिर कोशिश करें।") else e.message
             reduce { state.copy(deleting = false, pin = "", deleteError = message) }
         }
     }

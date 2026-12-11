@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.login
 
+import com.dukaansaathi.core.i18n.tr
 import androidx.lifecycle.ViewModel
 import com.dukaansaathi.core.designsystem.PIN_LENGTH
 import com.dukaansaathi.domain.repository.ApiError
@@ -30,7 +31,7 @@ class PinViewModel(
             return@intent
         }
         if (!state.returning && state.pin != state.first) {
-            reduce { state.copy(confirming = false, first = "", pin = "", error = "The two PINs were different. Choose your PIN again.") }
+            reduce { state.copy(confirming = false, first = "", pin = "", error = tr("The two PINs were different. Choose your PIN again.", "दोनों PIN अलग थे। अपना PIN फिर से चुनें।")) }
             return@intent
         }
         reduce { state.copy(busy = true, error = "") }
@@ -38,7 +39,7 @@ class PinViewModel(
             repository.signIn(phone, state.pin, state.returning, name)
             postSideEffect(PinSideEffect.SignedIn)
         } catch (e: ApiError) {
-            val message = if (e.code == "wrong_pin") "Wrong PIN. Try again." else e.message
+            val message = if (e.code == "wrong_pin") tr("Wrong PIN. Try again.", "गलत PIN। फिर कोशिश करें।") else e.message
             reduce { state.copy(busy = false, pin = "", error = message) }
         }
     }

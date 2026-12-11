@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.catalogue
 
+import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.designsystem.ErrorSheet
 import com.dukaansaathi.core.designsystem.Loader
 import com.dukaansaathi.core.designsystem.*
@@ -105,14 +106,14 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
                 BasicTextField(
                     value = search,
                     onValueChange = onSearch,
-                    modifier = Modifier.weight(1f).semantics { contentDescription = "Search products" },
+                    modifier = Modifier.weight(1f).semantics { contentDescription = tr("Search products", "सामान खोजें") },
                     singleLine = true,
                     textStyle = TextStyle(fontFamily = Mukta, fontSize = 22.sp, fontWeight = FontWeight.Medium, color = Ds.Ink),
                     cursorBrush = SolidColor(Ds.Primary),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     decorationBox = { inner ->
                         Box(contentAlignment = Alignment.CenterStart) {
-                            if (search.text.isEmpty()) Text("Search", fontSize = 22.sp, fontWeight = FontWeight.Medium, color = Ds.Sub)
+                            if (search.text.isEmpty()) Text(tr("Search", "खोजें"), fontSize = 22.sp, fontWeight = FontWeight.Medium, color = Ds.Sub)
                             inner()
                         }
                     },
@@ -121,9 +122,9 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
         }
 
         Row(Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            FilterChip("All", filter == CatalogueFilter.All) { vm.setFilter(CatalogueFilter.All) }
-            FilterChip("Usual", filter == CatalogueFilter.Usual) { vm.setFilter(CatalogueFilter.Usual) }
-            FilterChip("Offers", filter == CatalogueFilter.Offers, highlight = true) { vm.setFilter(CatalogueFilter.Offers) }
+            FilterChip(tr("All", "सभी"), filter == CatalogueFilter.All) { vm.setFilter(CatalogueFilter.All) }
+            FilterChip(tr("Usual", "रोज़ का"), filter == CatalogueFilter.Usual) { vm.setFilter(CatalogueFilter.Usual) }
+            FilterChip(tr("Offers", "ऑफ़र"), filter == CatalogueFilter.Offers, highlight = true) { vm.setFilter(CatalogueFilter.Offers) }
         }
 
         Box(Modifier.weight(1f)) {
@@ -154,9 +155,9 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
                                     Stock.In -> Box(Modifier.size(10.dp).clip(CircleShape).background(Ds.Green))
                                     Stock.Low -> {
                                         Box(Modifier.size(10.dp).clip(CircleShape).background(Ds.Amber))
-                                        Text(p.left?.let { "$it bundles left" } ?: "Few left", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ds.AmberText)
+                                        Text(p.left?.let { tr("$it bundles left", "$it बंडल बचे") } ?: tr("Few left", "थोड़ा बचा"), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ds.AmberText)
                                     }
-                                    Stock.Out -> Text("Out of stock", fontSize = 17.sp, color = Ds.Sub)
+                                    Stock.Out -> Text(tr("Out of stock", "स्टॉक में नहीं"), fontSize = 17.sp, color = Ds.Sub)
                                 }
                                 p.offer?.let {
                                     Text(
@@ -176,10 +177,10 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
                                     .heightIn(min = 48.dp)
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(Ds.Primary)
-                                    .semantics { contentDescription = "Add ${p.name}" }
+                                    .semantics { contentDescription = tr("Add ${p.name}", "${p.name} जोड़ें") }
                                     .padding(horizontal = 24.dp),
                                 contentAlignment = Alignment.Center,
-                            ) { Text("Add", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+                            ) { Text(tr("Add", "जोड़ें"), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
                         } else {
                             Box(
                                 Modifier
@@ -187,10 +188,10 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(Ds.GoldTint)
                                     .border(2.dp, Ds.Primary, RoundedCornerShape(10.dp))
-                                    .semantics { contentDescription = "${p.name}, ${p.pcs(qty)} pieces. Change" }
+                                    .semantics { contentDescription = tr("${p.name}, ${p.pcs(qty)} pieces. Change", "${p.name}, ${p.pcs(qty)} पीस। बदलें") }
                                     .padding(horizontal = 14.dp),
                                 contentAlignment = Alignment.Center,
-                            ) { Text("${p.pcs(qty)} pcs", color = Ds.Primary, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+                            ) { Text("${p.pcs(qty)} " + tr("pcs", "पीस"), color = Ds.Primary, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
                         }
                     }
                     HorizontalDivider(color = Ds.Line)
@@ -198,7 +199,7 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
                 if (items.isEmpty()) {
                     item {
                         if (state.loading) Loader(Modifier.padding(vertical = 40.dp))
-                        else Text("Nothing found. Try another search.", Modifier.padding(vertical = 24.dp), fontSize = 20.sp, color = Ds.Sub)
+                        else Text(tr("Nothing found. Try another search.", "कुछ नहीं मिला। दूसरा नाम खोजें।"), Modifier.padding(vertical = 24.dp), fontSize = 20.sp, color = Ds.Sub)
                     }
                 }
             }
@@ -226,7 +227,7 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
                             .clickable(onClick = onOpenCart)
                             .padding(horizontal = 22.dp),
                         contentAlignment = Alignment.Center,
-                    ) { Text("View cart", fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+                    ) { Text(tr("View cart", "कार्ट देखें"), fontSize = 22.sp, fontWeight = FontWeight.Bold) }
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.dukaansaathi.core.designsystem
 
+import com.dukaansaathi.core.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +47,7 @@ fun ErrorBar(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier
         modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Ds.GoldTint).clickable(onClick = onRetry).padding(14.dp),
     ) {
         Text(message, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp)
-        Text("Tap to try again", color = Ds.Primary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(tr("Tap to try again", "फिर कोशिश करने के लिए छुएँ"), color = Ds.Primary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -62,16 +63,16 @@ fun NoDistributor(loading: Boolean, waiting: Boolean, error: String, onRetry: ()
             loading -> Loader()
             error.isNotEmpty() -> ErrorBar(error, onRetry)
             else -> {
-                Text(if (waiting) "Waiting for approval" else "Add your distributor", fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(if (waiting) tr("Waiting for approval", "मंज़ूरी का इंतज़ार") else tr("Add your distributor", "अपना वितरक जोड़ें"), fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Text(
-                    if (waiting) "You can order once they approve you." else "Search their name and enter their PIN.",
+                    if (waiting) tr("You can order once they approve you.", "मंज़ूरी मिलते ही आप ऑर्डर कर सकेंगे।") else tr("Search their name and enter their PIN.", "उनका नाम खोजें और उनका PIN डालें।"),
                     fontSize = 20.sp,
                     color = Ds.Sub,
                     textAlign = TextAlign.Center,
                 )
-                if (waiting) PrimaryButton("Check again", onRetry)
+                if (waiting) PrimaryButton(tr("Check again", "फिर से जाँचें"), onRetry)
                 Box(Modifier.fillMaxWidth()) {
-                    if (waiting) OutlineButton("Add distributor", onAdd) else PrimaryButton("Add distributor", onAdd)
+                    if (waiting) OutlineButton(tr("Add distributor", "वितरक जोड़ें"), onAdd) else PrimaryButton(tr("Add distributor", "वितरक जोड़ें"), onAdd)
                 }
             }
         }

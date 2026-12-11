@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.resetpin
 
+import com.dukaansaathi.core.i18n.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -63,12 +64,12 @@ fun ResetPinScreen(vm: ResetPinViewModel, onBack: () -> Unit, onSignedIn: () -> 
             Box(
                 Modifier.size(52.dp).clickable { if (onCodeStep) onBack() else vm.backToCode() },
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", Modifier.size(32.dp)) }
+            ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back", "वापस"), Modifier.size(32.dp)) }
 
-            Text(if (onCodeStep) "Reset your PIN" else "Choose a new PIN", Modifier.padding(top = 4.dp), fontFamily = Yatra, fontSize = 42.sp, lineHeight = 46.sp)
+            Text(if (onCodeStep) tr("Reset your PIN", "PIN रीसेट करें") else tr("Choose a new PIN", "नया PIN चुनें"), Modifier.padding(top = 4.dp), fontFamily = Yatra, fontSize = 42.sp, lineHeight = 46.sp)
             Text(
-                if (onCodeStep) "Ask a distributor you have added for a reset code, then type its $RESET_CODE_LENGTH digits here."
-                else "Pick $PIN_LENGTH digits you will remember. You will use them to log in.",
+                if (onCodeStep) tr("Ask a distributor you have added for a reset code, then type its $RESET_CODE_LENGTH digits here.", "अपने जोड़े हुए वितरक से रीसेट कोड माँगें, फिर उसके $RESET_CODE_LENGTH अंक यहाँ डालें।")
+                else tr("Pick $PIN_LENGTH digits you will remember. You will use them to log in.", "$PIN_LENGTH ऐसे अंक चुनें जो आपको याद रहें। इन्हीं से लॉगिन करेंगे।"),
                 Modifier.padding(top = 8.dp),
                 fontSize = 22.sp,
                 color = Ds.Sub,
@@ -96,7 +97,7 @@ fun ResetPinScreen(vm: ResetPinViewModel, onBack: () -> Unit, onSignedIn: () -> 
         }
 
         PrimaryButton(
-            if (onCodeStep) "Next" else "Set new PIN and log in",
+            if (onCodeStep) tr("Next", "आगे") else tr("Set new PIN and log in", "नया PIN सेट करें और लॉगिन करें"),
             onClick = { if (onCodeStep) vm.next() else vm.submit() },
             enabled = if (onCodeStep) state.code.length == RESET_CODE_LENGTH else state.pin.length == PIN_LENGTH,
             loading = state.busy,

@@ -1,5 +1,6 @@
 package com.dukaansaathi.data.repository
 
+import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.data.remote.toOrderDetail
 import com.dukaansaathi.core.model.OrderDetail
 import com.dukaansaathi.core.model.Distributor
@@ -68,7 +69,7 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
         session.token = reply.getString("token")
         if (user.getString("role") != "SHOP") {
             signOut()
-            throw ApiError("distributor", "Distributor screens are coming soon.")
+            throw ApiError("distributor", tr("Distributor screens are coming soon.", "वितरक की स्क्रीन जल्द आ रही हैं।"))
         }
         session.phone = phone
         session.shopName = user.textOrNull("shopName").orEmpty()
@@ -132,11 +133,11 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
         }
         val open = orders.count { it.distributorId == id.toString() && it.status.isOpen }
         val (note, tone) = when {
-            status == DistributorStatus.Pending -> "Waiting for approval" to Tone.Wait
-            status == DistributorStatus.Rejected -> "Not approved" to Tone.Wait
-            open == 1 -> "1 order in progress" to Tone.Ok
-            open > 1 -> "$open orders in progress" to Tone.Ok
-            else -> "Ready to order" to Tone.Plain
+            status == DistributorStatus.Pending -> tr("Waiting for approval", "मंज़ूरी का इंतज़ार") to Tone.Wait
+            status == DistributorStatus.Rejected -> tr("Not approved", "मंज़ूर नहीं हुआ") to Tone.Wait
+            open == 1 -> tr("1 order in progress", "1 ऑर्डर चल रहा है") to Tone.Ok
+            open > 1 -> tr("$open orders in progress", "$open ऑर्डर चल रहे हैं") to Tone.Ok
+            else -> tr("Ready to order", "ऑर्डर के लिए तैयार") to Tone.Plain
         }
         return Distributor(id.toString(), name, name.take(1).uppercase(), distributorColor(id), status, note, tone, json.optString("phone"))
     }

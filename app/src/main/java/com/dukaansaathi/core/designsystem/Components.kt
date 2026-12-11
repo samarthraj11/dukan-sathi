@@ -1,5 +1,6 @@
 package com.dukaansaathi.core.designsystem
 
+import com.dukaansaathi.core.i18n.tr
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.layout.defaultMinSize
@@ -211,7 +212,7 @@ fun PrimaryButton(
     ) {
         if (loading) {
             CircularProgressIndicator(
-                Modifier.size(30.dp).semantics { contentDescription = "Please wait" },
+                Modifier.size(30.dp).semantics { contentDescription = tr("Please wait", "कृपया रुकें") },
                 color = Color.White,
                 strokeWidth = 3.dp,
             )
@@ -226,7 +227,7 @@ fun PrimaryButton(
 fun Loader(modifier: Modifier = Modifier, size: Dp = 44.dp) {
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         CircularProgressIndicator(
-            Modifier.size(size).semantics { contentDescription = "Loading" },
+            Modifier.size(size).semantics { contentDescription = tr("Loading", "लोड हो रहा है") },
             color = Ds.Primary,
             strokeWidth = 4.dp,
         )
@@ -267,7 +268,7 @@ fun Stepper(qty: Int, name: String, unit: String, onChange: (Int) -> Unit) {
         Box(
             Modifier
                 .size(42.dp, 48.dp)
-                .semantics { contentDescription = "Remove one $unit of $name" }
+                .semantics { contentDescription = tr("Remove one $unit of $name", "$name का एक $unit घटाएँ") }
                 .clickable { onChange(qty - 1) },
             contentAlignment = Alignment.Center,
         ) { Text("−", fontSize = 28.sp, fontWeight = FontWeight.SemiBold) }
@@ -278,7 +279,7 @@ fun Stepper(qty: Int, name: String, unit: String, onChange: (Int) -> Unit) {
             Modifier
                 .size(42.dp, 48.dp)
                 .background(Ds.Primary)
-                .semantics { contentDescription = "Add one $unit of $name" }
+                .semantics { contentDescription = tr("Add one $unit of $name", "$name का एक $unit बढ़ाएँ") }
                 .clickable { onChange(qty + 1) },
             contentAlignment = Alignment.Center,
         ) { Text("+", fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = Color.White) }
@@ -294,7 +295,7 @@ fun CartButton(products: Int, onClick: () -> Unit, modifier: Modifier = Modifier
             .clip(RoundedCornerShape(14.dp))
             .background(Color.White)
             .clickable(onClick = onClick)
-            .semantics { contentDescription = if (products == 0) "Cart, empty" else "Cart, $products products" },
+            .semantics { contentDescription = if (products == 0) tr("Cart, empty", "कार्ट, खाली") else tr("Cart, $products products", "कार्ट, $products सामान") },
         contentAlignment = Alignment.Center,
     ) {
         Icon(Icons.Outlined.ShoppingCart, null, Modifier.size(30.dp))
@@ -323,7 +324,7 @@ fun DistributorChip(distributor: Distributor, onClick: () -> Unit, compact: Bool
             .heightIn(min = if (compact) 48.dp else 52.dp)
             .padding(start = if (compact) 6.dp else 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp)
             .semantics(mergeDescendants = true) {
-                contentDescription = "Ordering from ${distributor.name}. Change distributor"
+                contentDescription = tr("Ordering from ${distributor.name}. Change distributor", "${distributor.name} से ऑर्डर। वितरक बदलें")
             },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 10.dp),
@@ -334,11 +335,13 @@ fun DistributorChip(distributor: Distributor, onClick: () -> Unit, compact: Bool
     }
 }
 
-enum class Tab(val route: String, val label: String, val icon: ImageVector) {
-    Home("home", "Home", Icons.Outlined.Home),
-    Catalogue("catalogue", "Catalogue", Icons.Outlined.GridView),
-    Orders("orders", "Orders", Icons.Outlined.ReceiptLong),
-    Account("account", "Account", Icons.Outlined.Person),
+enum class Tab(val route: String, private val english: String, private val hindi: String, val icon: ImageVector) {
+    Home("home", "Home", "होम", Icons.Outlined.Home),
+    Catalogue("catalogue", "Catalogue", "सामान", Icons.Outlined.GridView),
+    Orders("orders", "Orders", "ऑर्डर", Icons.Outlined.ReceiptLong),
+    Account("account", "Account", "खाता", Icons.Outlined.Person);
+
+    val label: String get() = tr(english, hindi)
 }
 
 @Composable
@@ -385,7 +388,7 @@ fun PinBlanks(value: String, length: Int = PIN_LENGTH, reveal: Boolean = false) 
     Row(
         Modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "${value.length} of $length digits entered" },
+            .semantics { contentDescription = tr("${value.length} of $length digits entered", "$length में से ${value.length} अंक डाले") },
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         repeat(length) { i ->
@@ -451,7 +454,7 @@ fun PinInput(
                         if (autoDone && clean.length == length) filled++
                     }
                 },
-                modifier = Modifier.matchParentSize().focusRequester(focus).semantics { password(); contentDescription = "PIN" },
+                modifier = Modifier.matchParentSize().focusRequester(focus).semantics { password(); contentDescription = tr("PIN", "PIN") },
                 singleLine = true,
                 textStyle = TextStyle(color = Color.Transparent),
                 cursorBrush = SolidColor(Color.Transparent),
@@ -465,7 +468,7 @@ fun PinInput(
                 .padding(start = 8.dp)
                 .size(48.dp)
                 .clickable { reveal = !reveal }
-                .semantics { contentDescription = if (reveal) "Hide digits" else "Show digits" },
+                .semantics { contentDescription = if (reveal) tr("Hide digits", "अंक छिपाएँ") else tr("Show digits", "अंक दिखाएँ") },
             contentAlignment = Alignment.Center,
         ) {
             Icon(if (reveal) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, null, Modifier.size(30.dp), tint = Ds.Sub)

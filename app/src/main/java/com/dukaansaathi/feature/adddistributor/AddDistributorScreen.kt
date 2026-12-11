@@ -1,5 +1,6 @@
 package com.dukaansaathi.feature.adddistributor
 
+import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.designsystem.ErrorSheet
 import com.dukaansaathi.core.designsystem.Loader
 import androidx.compose.foundation.background
@@ -88,9 +89,9 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(Modifier.size(52.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", Modifier.size(32.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back", "वापस"), Modifier.size(32.dp))
             }
-            Text("Add distributor", fontFamily = Yatra, fontSize = 36.sp)
+            Text(tr("Add distributor", "वितरक जोड़ें"), fontFamily = Yatra, fontSize = 36.sp)
         }
 
         Row(
@@ -107,14 +108,14 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
             BasicTextField(
                 value = query,
                 onValueChange = onQuery,
-                modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = "Search distributor" },
+                modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = tr("Search distributor", "वितरक खोजें") },
                 singleLine = true,
                 textStyle = TextStyle(fontFamily = Mukta, fontSize = 23.sp, fontWeight = FontWeight.Medium, color = Ds.Ink),
                 cursorBrush = SolidColor(Ds.Primary),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Search),
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.CenterStart) {
-                        if (query.text.isEmpty()) Text("Distributor name", fontSize = 23.sp, color = Ds.Sub)
+                        if (query.text.isEmpty()) Text(tr("Distributor name", "वितरक का नाम"), fontSize = 23.sp, color = Ds.Sub)
                         inner()
                     }
                 },
@@ -134,7 +135,7 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
                 item {
                     if (state.searching) Loader(Modifier.padding(vertical = 28.dp))
                     else Text(
-                        if (state.query.isBlank()) "No distributors yet." else "No distributor with that name.",
+                        if (state.query.isBlank()) tr("No distributors yet.", "अभी कोई वितरक नहीं।") else tr("No distributor with that name.", "इस नाम का कोई वितरक नहीं।"),
                         Modifier.padding(vertical = 18.dp),
                         fontSize = 20.sp,
                         color = Ds.Sub,
@@ -153,7 +154,7 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(Icons.Outlined.Info, null, Modifier.size(28.dp))
-            Text("Ask your distributor for their PIN.", fontSize = 19.sp, fontWeight = FontWeight.Medium, lineHeight = 26.sp)
+            Text(tr("Ask your distributor for their PIN.", "अपने वितरक से उनका PIN माँगें।"), fontSize = 19.sp, fontWeight = FontWeight.Medium, lineHeight = 26.sp)
         }
     }
 
@@ -170,15 +171,15 @@ private fun Result(d: FoundDistributor, onClick: () -> Unit) {
         Avatar(d.name.take(1).uppercase(), d.color, 52.dp, faded = d.added)
         Column(Modifier.weight(1f)) {
             Text(d.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp)
-            Text("Number ends ${d.phoneEnding}", fontSize = 17.sp, color = Ds.Sub)
+            Text(tr("Number ends ${d.phoneEnding}", "नंबर के अंत में ${d.phoneEnding}"), fontSize = 17.sp, color = Ds.Sub)
         }
         if (d.added) {
-            Text("Added", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Ds.Sub)
+            Text(tr("Added", "जुड़ा हुआ"), fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Ds.Sub)
         } else {
             Box(
                 Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp)).background(Ds.Primary).padding(horizontal = 24.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text("Add", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+            ) { Text(tr("Add", "जोड़ें"), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
         }
     }
 }
@@ -201,13 +202,13 @@ private fun PinSheet(d: FoundDistributor, state: AddDistributorState, vm: AddDis
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(d.name, fontFamily = Yatra, fontSize = 30.sp, lineHeight = 34.sp)
-            Text("Enter the 4-digit PIN they gave you.", fontSize = 20.sp, color = Ds.Sub)
+            Text(tr("Enter the 4-digit PIN they gave you.", "उन्होंने जो 4 अंकों का PIN दिया वह डालें।"), fontSize = 20.sp, color = Ds.Sub)
             PinInput(state.pin, vm::setPin, onDone = vm::join, autoDone = true)
             if (state.pinError.isNotEmpty()) {
                 Text(state.pinError, color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
             }
             PrimaryButton(
-                "Add distributor",
+                tr("Add distributor", "वितरक जोड़ें"),
                 onClick = vm::join,
                 enabled = state.pin.length == PIN_LENGTH,
                 loading = state.joining,
