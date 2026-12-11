@@ -152,8 +152,6 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                 .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            PrimaryButton(tr("Order", "ऑर्डर करें"), onOrder, height = 64.dp, fontSize = 24.sp)
-
             Column {
                 Text(tr("Order history", "ऑर्डर का इतिहास"), fontFamily = Yatra, fontSize = 26.sp, modifier = Modifier.padding(bottom = 4.dp))
                 if (state.history.isEmpty()) {
@@ -178,6 +176,15 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                 }
             }
         }
+
+        // Stays put while the page scrolls, 16dp above the bottom bar.
+        PrimaryButton(
+            tr("Order", "ऑर्डर करें"),
+            onOrder,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
+            height = 64.dp,
+            fontSize = 24.sp,
+        )
     }
 
     if (sheetOpen) {
