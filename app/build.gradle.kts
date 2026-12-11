@@ -17,6 +17,13 @@ val hostedApiUrl = "https://dukan-sathi-backend.onrender.com"
 val debugApiUrl = localProperties.getProperty("apiUrl", hostedApiUrl)
 val releaseApiUrl = localProperties.getProperty("releaseApiUrl", hostedApiUrl)
 
+// Release signing. The key and its passwords live outside the project (see keystore.properties in the README),
+// so they can never be committed. Without that file the release bundle is built unsigned.
+val signingProperties = Properties().apply {
+    listOf(rootProject.file("keystore.properties"), file(System.getProperty("user.home") + "/.dukaan-saathi/keystore.properties"))
+        .firstOrNull { it.exists() }?.inputStream()?.use(::load)
+}
+
 android {
     namespace = "com.dukaansaathi"
     compileSdk = 36
@@ -29,12 +36,24 @@ android {
         versionName = "0.1"
     }
 
+    signingConfigs {
+        if (signingProperties.getProperty("storeFile") != null) {
+            create("release") {
+                storeFile = file(signingProperties.getProperty("storeFile"))
+                storePassword = signingProperties.getProperty("storePassword")
+                keyAlias = signingProperties.getProperty("keyAlias")
+                keyPassword = signingProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("String", "API_URL", "\"$debugApiUrl\"")
         }
         release {
             buildConfigField("String", "API_URL", "\"$releaseApiUrl\"")
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 
