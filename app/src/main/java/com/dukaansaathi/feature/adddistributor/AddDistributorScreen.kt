@@ -154,7 +154,7 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(Icons.Outlined.Info, null, Modifier.size(28.dp))
-            Text(tr("Ask your distributor for their PIN.", "अपने वितरक से उनका PIN माँगें।"), fontSize = 19.sp, fontWeight = FontWeight.Medium, lineHeight = 26.sp)
+            Text(tr("Ask your distributor for their PIN.", "अपने वितरक से उनका पिन माँगें।"), fontSize = 19.sp, fontWeight = FontWeight.Medium, lineHeight = 26.sp)
         }
     }
 
@@ -202,7 +202,7 @@ private fun PinSheet(d: FoundDistributor, state: AddDistributorState, vm: AddDis
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(d.name, fontFamily = Yatra, fontSize = 30.sp, lineHeight = 34.sp)
-            Text(tr("Enter the 4-digit PIN they gave you.", "उन्होंने जो 4 अंकों का PIN दिया वह डालें।"), fontSize = 20.sp, color = Ds.Sub)
+            Text(tr("Enter the 4-digit PIN they gave you.", "उन्होंने जो 4 अंकों का पिन दिया वह डालें।"), fontSize = 20.sp, color = Ds.Sub)
             PinInput(state.pin, vm::setPin, onDone = vm::join, autoDone = true)
             if (state.pinError.isNotEmpty()) {
                 Text(state.pinError, color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)

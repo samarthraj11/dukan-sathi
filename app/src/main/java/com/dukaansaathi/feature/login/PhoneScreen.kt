@@ -92,7 +92,7 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String) -> Uni
                 .padding(start = 24.dp, end = 24.dp, top = 20.dp),
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                LangTab("English", !AppLanguage.hindi, 20.sp) { AppLanguage.choose(false) }
+                LangTab(tr("English", "अंग्रेज़ी"), !AppLanguage.hindi, 20.sp) { AppLanguage.choose(false) }
                 LangTab("हिन्दी", AppLanguage.hindi, 21.sp) { AppLanguage.choose(true) }
             }
 
@@ -106,8 +106,12 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String) -> Uni
                     .padding(horizontal = 15.dp, vertical = 8.dp),
             ) {
                 Column {
-                    Text("Dukaan Saathi", color = Ds.Stamp, fontFamily = Yatra, fontSize = 36.sp, maxLines = 1, softWrap = false)
-                    Text("दुकान साथी", color = Ds.Stamp, fontFamily = Yatra, fontSize = 30.sp)
+                    if (AppLanguage.hindi) {
+                        Text("दुकान साथी", color = Ds.Stamp, fontFamily = Yatra, fontSize = 36.sp, maxLines = 1, softWrap = false)
+                    } else {
+                        Text("Dukaan Saathi", color = Ds.Stamp, fontFamily = Yatra, fontSize = 36.sp, maxLines = 1, softWrap = false)
+                        Text("दुकान साथी", color = Ds.Stamp, fontFamily = Yatra, fontSize = 30.sp)
+                    }
                 }
             }
 
@@ -118,20 +122,16 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String) -> Uni
                     fontWeight = FontWeight.SemiBold,
                     lineHeight = 34.sp,
                 )
-                // The other language underneath, so either reader can follow the page.
-                Text(
-                    tr("फ़ोन और पर्ची की ज़रूरत नहीं।", "No calls, no paper slips."),
-                    fontSize = 23.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Ds.Sub,
-                    lineHeight = 32.sp,
-                )
+                // English readers also see the Hindi line; in Hindi mode the page is Hindi only.
+                if (!AppLanguage.hindi) {
+                    Text("फ़ोन और पर्ची की ज़रूरत नहीं।", fontSize = 23.sp, fontWeight = FontWeight.Medium, color = Ds.Sub, lineHeight = 32.sp)
+                }
             }
 
             Text(tr("Your mobile number", "आपका मोबाइल नंबर"), Modifier.padding(top = 32.dp, bottom = 8.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             PhoneField(state.phone, vm::setPhone, "98765 43210") { vm.continueToPin() }
             if (state.isNew) NameField(state.name, vm::setName) { vm.continueToPin() }
-            Text(tr("Next you will set a 4-digit PIN. No OTP needed.", "आगे आप 4 अंकों का PIN बनाएँगे। OTP की ज़रूरत नहीं।"), Modifier.padding(top = 8.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)
+            Text(tr("Next you will set a 4-digit PIN. No OTP needed.", "आगे आप 4 अंकों का पिन बनाएँगे। ओटीपी की ज़रूरत नहीं।"), Modifier.padding(top = 8.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)
         }
 
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = if (keyboardOpen) 12.dp else 32.dp)) {

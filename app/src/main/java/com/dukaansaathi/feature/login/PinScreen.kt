@@ -73,9 +73,9 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onForgot: () -> Unit, onSign
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back", "वापस"), Modifier.size(32.dp)) }
 
-            Text(if (returning) tr("Welcome back", "फिर स्वागत है") else if (state.confirming) tr("Confirm your PIN", "अपना PIN पक्का करें") else tr("Create your PIN", "अपना PIN बनाएँ"), Modifier.padding(top = 4.dp), fontFamily = Yatra, fontSize = 42.sp, lineHeight = 46.sp)
+            Text(if (returning) tr("Welcome back", "फिर स्वागत है") else if (state.confirming) tr("Confirm your PIN", "अपना पिन पक्का करें") else tr("Create your PIN", "अपना पिन बनाएँ"), Modifier.padding(top = 4.dp), fontFamily = Yatra, fontSize = 42.sp, lineHeight = 46.sp)
             Text(
-                if (returning) tr("Enter your 4-digit PIN.", "अपना 4 अंकों का PIN डालें।")
+                if (returning) tr("Enter your 4-digit PIN.", "अपना 4 अंकों का पिन डालें।")
             else if (state.confirming) tr("Type the same 4 digits again.", "वही 4 अंक फिर से डालें।")
             else tr("Pick 4 digits you will remember. You will enter it every time you open the app.", "4 ऐसे अंक चुनें जो आपको याद रहें। ऐप खोलने पर हर बार यही डालना होगा।"),
                 Modifier.padding(top = 8.dp),
@@ -113,7 +113,7 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onForgot: () -> Unit, onSign
             if (returning) {
                 Column(Modifier.padding(top = 14.dp)) {
                     Box(Modifier.heightIn(min = 48.dp).clickable(onClick = onForgot), contentAlignment = Alignment.CenterStart) {
-                        Text(tr("Forgot PIN?", "PIN भूल गए?"), color = Ds.Primary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
+                        Text(tr("Forgot PIN?", "पिन भूल गए?"), color = Ds.Primary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
                     }
                     Text(tr("Your distributor can give you a reset code.", "आपका वितरक आपको रीसेट कोड दे सकता है।"), fontSize = 18.sp, color = Ds.Sub)
                 }
@@ -121,7 +121,7 @@ fun PinScreen(vm: PinViewModel, onBack: () -> Unit, onForgot: () -> Unit, onSign
         }
 
         PrimaryButton(
-            if (returning) tr("Login", "लॉगिन") else if (state.confirming) tr("Set PIN and continue", "PIN सेट करें और आगे बढ़ें") else tr("Next", "आगे"),
+            if (returning) tr("Login", "लॉगिन") else if (state.confirming) tr("Set PIN and continue", "पिन सेट करें और आगे बढ़ें") else tr("Next", "आगे"),
             onClick = vm::submit,
             enabled = pin.length == PIN_LENGTH,
             loading = state.busy,

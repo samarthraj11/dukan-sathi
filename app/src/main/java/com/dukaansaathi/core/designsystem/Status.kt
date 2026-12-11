@@ -65,7 +65,7 @@ fun NoDistributor(loading: Boolean, waiting: Boolean, error: String, onRetry: ()
             else -> {
                 Text(if (waiting) tr("Waiting for approval", "मंज़ूरी का इंतज़ार") else tr("Add your distributor", "अपना वितरक जोड़ें"), fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Text(
-                    if (waiting) tr("You can order once they approve you.", "मंज़ूरी मिलते ही आप ऑर्डर कर सकेंगे।") else tr("Search their name and enter their PIN.", "उनका नाम खोजें और उनका PIN डालें।"),
+                    if (waiting) tr("You can order once they approve you.", "मंज़ूरी मिलते ही आप ऑर्डर कर सकेंगे।") else tr("Search their name and enter their PIN.", "उनका नाम खोजें और उनका पिन डालें।"),
                     fontSize = 20.sp,
                     color = Ds.Sub,
                     textAlign = TextAlign.Center,

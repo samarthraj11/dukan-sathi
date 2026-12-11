@@ -86,7 +86,7 @@ fun AccountScreen(vm: AccountViewModel, onLogout: () -> Unit) {
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(tr("Language", "भाषा"), Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                LanguageChip("English", !AppLanguage.hindi) { AppLanguage.choose(false) }
+                LanguageChip(tr("English", "अंग्रेज़ी"), !AppLanguage.hindi) { AppLanguage.choose(false) }
                 LanguageChip("हिन्दी", AppLanguage.hindi) { AppLanguage.choose(true) }
             }
             Text(tr("Ledger, payments and returns are coming soon.", "खाता-बही, भुगतान और वापसी जल्द आ रहे हैं।"), fontSize = 19.sp, color = Ds.Sub)
@@ -118,7 +118,7 @@ private fun DeleteSheet(state: AccountState, vm: AccountViewModel) {
         ) {
             Text(tr("Delete your account?", "अपना खाता हटाएँ?"), fontFamily = Yatra, fontSize = 30.sp, lineHeight = 34.sp)
             Text(
-                tr("This removes your number, name and PIN for good. Orders that are still open are cancelled. Enter your PIN to confirm.", "इससे आपका नंबर, नाम और PIN हमेशा के लिए हट जाएँगे। जो ऑर्डर चल रहे हैं वे रद्द हो जाएँगे। पक्का करने के लिए अपना PIN डालें।"),
+                tr("This removes your number, name and PIN for good. Orders that are still open are cancelled. Enter your PIN to confirm.", "इससे आपका नंबर, नाम और पिन हमेशा के लिए हट जाएँगे। जो ऑर्डर चल रहे हैं वे रद्द हो जाएँगे। पक्का करने के लिए अपना पिन डालें।"),
                 fontSize = 20.sp,
                 color = Ds.Sub,
                 lineHeight = 28.sp,

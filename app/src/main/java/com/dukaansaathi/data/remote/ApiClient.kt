@@ -58,17 +58,24 @@ class ApiClient(private val baseUrl: String, private val token: () -> String) {
     private fun hindiMessage(code: String): String? {
         if (!AppLanguage.hindi) return null
         return when (code) {
-            "wrong_pin" -> "नंबर या PIN गलत है"
-            "locked" -> "बहुत ज़्यादा गलत PIN। 15 मिनट बाद फिर कोशिश करें।"
-            "already_registered" -> "इस नंबर का PIN पहले से बना है। लॉगिन करें।"
+            "wrong_pin" -> "नंबर या पिन गलत है"
+            "locked" -> "बहुत ज़्यादा गलत पिन। 15 मिनट बाद फिर कोशिश करें।"
+            "already_registered" -> "इस नंबर का पिन पहले से बना है। लॉगिन करें।"
             "distributor_number" -> "यह वितरक का नंबर है। लॉगिन के लिए हमसे संपर्क करें।"
             "wrong_reset_code" -> "कोड गलत है या पुराना हो गया। अपने वितरक से नया कोड माँगें।"
-            "wrong_join_pin" -> "गलत PIN। अपने वितरक से पूछें।"
+            "wrong_join_pin" -> "गलत पिन। अपने वितरक से पूछें।"
             "blocked" -> "इस वितरक ने आपकी दुकान से ऑर्डर बंद कर दिए हैं"
-            "not_approved" -> "पहले वितरक को उसके PIN से जोड़ें"
+            "not_approved" -> "पहले वितरक को उसके पिन से जोड़ें"
             "empty_order" -> "पहले ऑर्डर में कुछ जोड़ें"
             "signed_out" -> "कृपया फिर से लॉगिन करें"
-            else -> null
+            "out_of_stock" -> "कुछ सामान अभी स्टॉक में नहीं है"
+            "unknown_product" -> "कोई सामान अब नहीं बिकता। कार्ट देखें।"
+            "duplicate_item" -> "हर सामान सिर्फ़ एक बार जोड़ा जा सकता है"
+            "bad_status" -> "इस ऑर्डर की स्थिति अभी बदली नहीं जा सकती"
+            "not_found" -> "यह नहीं मिला"
+            "conflict" -> "यह पहले ही सेव हो चुका है। फिर कोशिश करें।"
+            // Anything else: still Hindi, never the server's English.
+            else -> "कुछ गड़बड़ हो गई। फिर कोशिश करें।"
         }
     }
 }

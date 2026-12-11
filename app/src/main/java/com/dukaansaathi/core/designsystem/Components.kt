@@ -454,7 +454,7 @@ fun PinInput(
                         if (autoDone && clean.length == length) filled++
                     }
                 },
-                modifier = Modifier.matchParentSize().focusRequester(focus).semantics { password(); contentDescription = tr("PIN", "PIN") },
+                modifier = Modifier.matchParentSize().focusRequester(focus).semantics { password(); contentDescription = tr("PIN", "पिन") },
                 singleLine = true,
                 textStyle = TextStyle(color = Color.Transparent),
                 cursorBrush = SolidColor(Color.Transparent),

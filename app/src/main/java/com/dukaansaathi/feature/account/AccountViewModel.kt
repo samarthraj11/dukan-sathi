@@ -30,7 +30,7 @@ class AccountViewModel(private val repository: DukaanRepository) : ViewModel(), 
             repository.deleteAccount(state.pin)
             postSideEffect(AccountSideEffect.LoggedOut)
         } catch (e: ApiError) {
-            val message = if (e.code == "wrong_pin") tr("Wrong PIN. Try again.", "गलत PIN। फिर कोशिश करें।") else e.message
+            val message = if (e.code == "wrong_pin") tr("Wrong PIN. Try again.", "गलत पिन। फिर कोशिश करें।") else e.message
             reduce { state.copy(deleting = false, pin = "", deleteError = message) }
         }
     }

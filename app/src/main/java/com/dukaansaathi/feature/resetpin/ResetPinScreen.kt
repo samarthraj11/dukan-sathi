@@ -66,7 +66,7 @@ fun ResetPinScreen(vm: ResetPinViewModel, onBack: () -> Unit, onSignedIn: () -> 
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back", "वापस"), Modifier.size(32.dp)) }
 
-            Text(if (onCodeStep) tr("Reset your PIN", "PIN रीसेट करें") else tr("Choose a new PIN", "नया PIN चुनें"), Modifier.padding(top = 4.dp), fontFamily = Yatra, fontSize = 42.sp, lineHeight = 46.sp)
+            Text(if (onCodeStep) tr("Reset your PIN", "पिन रीसेट करें") else tr("Choose a new PIN", "नया पिन चुनें"), Modifier.padding(top = 4.dp), fontFamily = Yatra, fontSize = 42.sp, lineHeight = 46.sp)
             Text(
                 if (onCodeStep) tr("Ask a distributor you have added for a reset code, then type its $RESET_CODE_LENGTH digits here.", "अपने जोड़े हुए वितरक से रीसेट कोड माँगें, फिर उसके $RESET_CODE_LENGTH अंक यहाँ डालें।")
                 else tr("Pick $PIN_LENGTH digits you will remember. You will use them to log in.", "$PIN_LENGTH ऐसे अंक चुनें जो आपको याद रहें। इन्हीं से लॉगिन करेंगे।"),
@@ -97,7 +97,7 @@ fun ResetPinScreen(vm: ResetPinViewModel, onBack: () -> Unit, onSignedIn: () -> 
         }
 
         PrimaryButton(
-            if (onCodeStep) tr("Next", "आगे") else tr("Set new PIN and log in", "नया PIN सेट करें और लॉगिन करें"),
+            if (onCodeStep) tr("Next", "आगे") else tr("Set new PIN and log in", "नया पिन सेट करें और लॉगिन करें"),
             onClick = { if (onCodeStep) vm.next() else vm.submit() },
             enabled = if (onCodeStep) state.code.length == RESET_CODE_LENGTH else state.pin.length == PIN_LENGTH,
             loading = state.busy,
