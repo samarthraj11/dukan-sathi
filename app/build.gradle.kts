@@ -111,6 +111,7 @@ dependencies {
     implementation(libs.orbit.compose)
     implementation(libs.orbit.viewmodel)
     implementation(libs.play.services.auth)
+    implementation(libs.play.app.update)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
