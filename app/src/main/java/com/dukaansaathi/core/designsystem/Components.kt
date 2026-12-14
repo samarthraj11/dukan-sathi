@@ -197,23 +197,29 @@ fun PrimaryButton(
     loading: Boolean = false,
     color: Color = Ds.Primary,
 ) {
+    // Tonal: a pale wash of the colour, a mid-tone outline and a deepened label.
+    val container = androidx.compose.ui.graphics.lerp(Color.White, color, 0.15f)
+    val outline = androidx.compose.ui.graphics.lerp(Color.White, color, 0.6f)
+    val label = androidx.compose.ui.graphics.lerp(color, Color.Black, 0.3f)
+    val active = enabled || loading
     Button(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().height(height),
         enabled = enabled && !loading,
         shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(1.5.dp, if (active) outline else outline.copy(alpha = 0.5f)),
         colors = ButtonDefaults.buttonColors(
-            containerColor = color,
-            contentColor = Color.White,
+            containerColor = container,
+            contentColor = label,
             // Full colour while working, faded only when there is nothing to do yet.
-            disabledContainerColor = if (loading) color else color.copy(alpha = 0.4f),
-            disabledContentColor = Color.White,
+            disabledContainerColor = if (loading) container else container.copy(alpha = 0.5f),
+            disabledContentColor = if (loading) label else label.copy(alpha = 0.5f),
         ),
     ) {
         if (loading) {
             CircularProgressIndicator(
                 Modifier.size(30.dp).semantics { contentDescription = tr("Please wait", "कृपया रुकें") },
-                color = Color.White,
+                color = label,
                 strokeWidth = 3.dp,
             )
         } else {
