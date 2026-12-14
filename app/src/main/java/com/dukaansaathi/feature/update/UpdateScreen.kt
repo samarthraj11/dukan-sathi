@@ -58,10 +58,7 @@ fun UpdateScreen(onUpdate: () -> Unit) {
                 ),
                 fontSize = 18.sp, color = Ds.Sub, textAlign = TextAlign.Center,
             )
+            PrimaryButton(tr("Update now", "अभी अपडेट करें"), onUpdate, Modifier.padding(top = 16.dp))
         }
-        PrimaryButton(
-            tr("Update now", "अभी अपडेट करें"), onUpdate,
-            Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
-        )
     }
 }
