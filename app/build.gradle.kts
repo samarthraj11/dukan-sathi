@@ -32,8 +32,8 @@ android {
         applicationId = "com.dukaansaathi"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
     }
 
     signingConfigs {
@@ -53,6 +53,10 @@ android {
         }
         release {
             buildConfigField("String", "API_URL", "\"$releaseApiUrl\"")
+            // Drops unused code, icons and resources: the install shrinks from about 48 MB to a fraction.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
