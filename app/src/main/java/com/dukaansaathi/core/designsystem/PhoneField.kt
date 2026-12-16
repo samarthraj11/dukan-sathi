@@ -71,7 +71,7 @@ fun PhoneField(
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (number.text.isEmpty()) {
-                        Text(placeholder, fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.04.em, color = Ds.LineStrong)
+                        Text(placeholder, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = Ds.LineStrong, maxLines = 1) // words, so smaller than the digits
                     }
                     inner()
                 }

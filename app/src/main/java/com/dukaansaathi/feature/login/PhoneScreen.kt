@@ -138,7 +138,7 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String, String
                 RememberedShop(state.rememberedShop, state.rememberedPhone, state.busy, vm::continueAsRemembered, vm::useOtherNumber)
             } else {
             Text(tr("Mobile number / ID", "मोबाइल नंबर / आईडी"), Modifier.padding(top = 32.dp, bottom = 8.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
-            PhoneField(state.phone, vm::setPhone, "98765 43210") { vm.continueToPin() }
+            PhoneField(state.phone, vm::setPhone, tr("Enter phone number", "फ़ोन नंबर डालें")) { vm.continueToPin() }
             if (state.confirming) ConfirmNewNumber(state.phone)
             if (state.isNew) {
                 val focus = LocalFocusManager.current
