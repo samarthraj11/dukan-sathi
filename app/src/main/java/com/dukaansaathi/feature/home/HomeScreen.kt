@@ -99,7 +99,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                 // The app's mark on a white disc.
                 Box(
                     Modifier
-                        .size(36.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
                         .background(Color.White)
                         .semantics { contentDescription = state.shopName },
@@ -108,7 +108,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                     androidx.compose.foundation.Image(
                         androidx.compose.ui.res.painterResource(com.dukaansaathi.R.drawable.logo_mark),
                         contentDescription = null,
-                        modifier = Modifier.size(24.dp), // 6dp of white all round inside the 36dp disc
+                        modifier = Modifier.size(24.dp), // 8dp of white all round inside the 40dp disc
                     )
                 }
                 Spacer(Modifier.weight(1f))

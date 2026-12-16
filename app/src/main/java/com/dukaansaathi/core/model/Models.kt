@@ -25,7 +25,7 @@ enum class Stock { In, Low, Out }
 
 enum class Motif { Round, Square, Butter, Drop, Sandwich, TwoTone, Cake }
 
-/** How a product's pack is drawn: wrapper colour, band colour, the picture on it. */
+/** How a product's pack is drawn: wrapper colour,  band colour, the picture on it. */
 data class Art(val pack: Color, val accent: Color, val motif: Motif, val accent2: Color = Color.White)
 
 data class Product(
