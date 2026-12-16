@@ -50,11 +50,12 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
     override suspend fun isRegistered(phone: String): Boolean =
         JSONObject(api.post("/api/auth/status", JSONObject().put("phone", phone))).getBoolean("registered")
 
-    override suspend fun signIn(phone: String, pin: String, returning: Boolean, shopName: String) {
+    override suspend fun signIn(phone: String, pin: String, returning: Boolean, shopName: String, address: String) {
         forget()
         val path = if (returning) "/api/auth/login" else "/api/auth/register"
         val body = JSONObject().put("phone", phone).put("pin", pin)
         if (!returning && shopName.isNotEmpty()) body.put("shopName", shopName)
+        if (!returning && address.isNotEmpty()) body.put("address", address)
         startSession(path, body, phone)
     }
 
@@ -73,6 +74,7 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
         }
         session.phone = phone
         session.shopName = user.textOrNull("shopName").orEmpty()
+        session.address = user.textOrNull("address").orEmpty()
     }
 
     override suspend fun signOut() {
@@ -102,6 +104,7 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
     override fun isSignedIn() = session.token.isNotEmpty()
     override fun phone() = session.phone
     override fun shopName() = session.shopName
+    override fun address() = session.address
 
     override suspend fun sync() = signedIn { syncing.withLock { load() } }
 

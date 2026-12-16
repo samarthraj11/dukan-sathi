@@ -11,7 +11,7 @@ import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 class AccountViewModel(private val repository: DukaanRepository) : ViewModel(), OrbitContainerHost<AccountState, AccountState, AccountSideEffect> {
     override val container = orbitContainer<AccountState, AccountSideEffect>(
-        AccountState(repository.shopName().ifEmpty { tr("My shop", "मेरी दुकान") }, repository.phone(), repository.distributors().filter { it.status == DistributorStatus.Active }),
+        AccountState(repository.shopName().ifEmpty { tr("My shop", "मेरी दुकान") }, repository.phone(), repository.distributors().filter { it.status == DistributorStatus.Active }, repository.address()),
     )
 
     fun openDelete() = intent { reduce { state.copy(deleteOpen = true, pin = "", deleteError = "") } }

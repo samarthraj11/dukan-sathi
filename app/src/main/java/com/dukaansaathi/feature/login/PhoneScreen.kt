@@ -43,7 +43,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -60,9 +62,9 @@ import androidx.compose.ui.unit.sp
 
 
 @Composable
-fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String) -> Unit) {
+fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String, String) -> Unit) {
     val state by vm.collectAsState()
-    vm.collectSideEffect { if (it is PhoneSideEffect.OpenPin) onContinue(it.phone, it.returning, it.name) }
+    vm.collectSideEffect { if (it is PhoneSideEffect.OpenPin) onContinue(it.phone, it.returning, it.name, it.address) }
     val ready = state.ready
     val pickNumber = rememberPhoneNumberHint(vm::pickPhone)
     // Offered once when the screen opens; typing the number instead is always possible.
@@ -130,7 +132,19 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String) -> Uni
 
             Text(tr("Mobile number / ID", "मोबाइल नंबर / आईडी"), Modifier.padding(top = 32.dp, bottom = 8.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             PhoneField(state.phone, vm::setPhone, "98765 43210") { vm.continueToPin() }
-            if (state.isNew) NameField(state.name, vm::setName) { vm.continueToPin() }
+            if (state.isNew) {
+                val focus = LocalFocusManager.current
+                SignupField(
+                    state.name, vm::setName,
+                    tr("Your shop name (optional)", "आपकी दुकान का नाम (वैकल्पिक)"), tr("Shop name", "दुकान का नाम"),
+                    limit = 80, ime = ImeAction.Next, autoFocus = true, textSize = 26.sp,
+                ) { focus.moveFocus(FocusDirection.Down) }
+                SignupField(
+                    state.address, vm::setAddress,
+                    tr("Shop address (optional)", "दुकान का पता (वैकल्पिक)"), tr("Area, city", "इलाका, शहर"),
+                    limit = 200, ime = ImeAction.Done, autoFocus = false, textSize = 22.sp,
+                ) { vm.continueToPin() }
+            }
             Text(tr("Next you will set a 4-digit PIN. No OTP needed.", "आगे आप 4 अंकों का पिन बनाएँगे। ओटीपी की ज़रूरत नहीं।"), Modifier.padding(top = 8.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)
         }
 
@@ -147,31 +161,41 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String) -> Uni
     }
 }
 
-/** Takes the cursor when it appears, so a new shop can type straight away or just tap Continue. */
+/** A labelled box for the optional details of a new shop. [autoFocus] gives it the cursor when it appears. */
 @Composable
-private fun NameField(value: String, onChange: (String) -> Unit, onDone: () -> Unit) {
+private fun SignupField(
+    value: String,
+    onChange: (String) -> Unit,
+    label: String,
+    placeholder: String,
+    limit: Int,
+    ime: ImeAction,
+    autoFocus: Boolean,
+    textSize: androidx.compose.ui.unit.TextUnit,
+    onAction: () -> Unit,
+) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    val (name, onName) = rememberEndCursorText(value, onChange) { it.take(80) } // the server's limit
+    if (autoFocus) LaunchedEffect(Unit) { focus.requestFocus() }
+    val (text, onText) = rememberEndCursorText(value, onChange) { it.take(limit) } // the server's limit
     val shape = RoundedCornerShape(12.dp)
-    val style = TextStyle(fontFamily = Mukta, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Ds.Ink)
+    val style = TextStyle(fontFamily = Mukta, fontSize = textSize, fontWeight = FontWeight.Bold, color = Ds.Ink)
 
-    Text(tr("Your shop name (optional)", "आपकी दुकान का नाम (वैकल्पिक)"), Modifier.padding(top = 20.dp, bottom = 8.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+    Text(label, Modifier.padding(top = 20.dp, bottom = 8.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
     BasicTextField(
-        value = name,
-        onValueChange = onName,
+        value = text,
+        onValueChange = onText,
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
         singleLine = true,
         textStyle = style,
         cursorBrush = SolidColor(Ds.Primary),
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ime),
+        keyboardActions = KeyboardActions(onNext = { onAction() }, onDone = { onAction() }),
         decorationBox = { inner ->
             Box(
                 Modifier.heightIn(min = 72.dp).border(2.5.dp, Ds.Primary, shape).padding(horizontal = 16.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                if (name.text.isEmpty()) Text(tr("Shop name", "दुकान का नाम"), style = style, color = Ds.LineStrong)
+                if (text.text.isEmpty()) Text(placeholder, style = style, color = Ds.LineStrong)
                 inner()
             }
         },

@@ -66,6 +66,7 @@ fun AccountScreen(vm: AccountViewModel, onLogout: () -> Unit) {
             Column {
                 Text(state.shopName, fontFamily = Yatra, fontSize = 26.sp, lineHeight = 30.sp)
                 Text("+91 ${state.phone.take(5)} ${state.phone.drop(5)}", fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                if (state.address.isNotEmpty()) Text(state.address, fontSize = 17.sp, lineHeight = 22.sp, maxLines = 2)
             }
         }
 

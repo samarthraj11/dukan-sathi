@@ -9,6 +9,7 @@ class SessionStore(context: Context) {
     var token: String by Pref("token")
     var phone: String by Pref("phone")
     var shopName: String by Pref("shopName")
+    var address: String by Pref("address")
     var distributorId: String by Pref("distributorId")
 
     fun clear() = prefs.edit().clear().apply()

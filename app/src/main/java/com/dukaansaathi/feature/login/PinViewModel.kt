@@ -12,6 +12,7 @@ class PinViewModel(
     private val phone: String,
     returning: Boolean,
     private val name: String,
+    private val address: String,
     private val repository: DukaanRepository,
 ) : ViewModel(), OrbitContainerHost<PinState, PinState, PinSideEffect> {
     override val container = orbitContainer<PinState, PinSideEffect>(PinState(phone, returning))
@@ -36,7 +37,7 @@ class PinViewModel(
         }
         reduce { state.copy(busy = true, error = "") }
         try {
-            repository.signIn(phone, state.pin, state.returning, name)
+            repository.signIn(phone, state.pin, state.returning, name, address)
             postSideEffect(PinSideEffect.SignedIn)
         } catch (e: ApiError) {
             val message = if (e.code == "wrong_pin") tr("Wrong PIN. Try again.", "गलत पिन। फिर कोशिश करें।") else e.message
