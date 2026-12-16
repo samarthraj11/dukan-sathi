@@ -35,6 +35,23 @@ class AccountViewModel(private val repository: DukaanRepository) : ViewModel(), 
         }
     }
 
+    fun openEditAddress() = intent { reduce { state.copy(editOpen = true, draft = state.address, editError = "") } }
+
+    fun closeEditAddress() = intent { if (!state.saving) reduce { state.copy(editOpen = false, editError = "") } }
+
+    fun setDraft(text: String) = intent { reduce { state.copy(draft = text, editError = "") } }
+
+    fun saveAddress() = intent {
+        if (state.saving) return@intent
+        reduce { state.copy(saving = true, editError = "") }
+        try {
+            repository.updateAddress(state.draft)
+            reduce { state.copy(saving = false, editOpen = false, address = repository.address()) }
+        } catch (e: ApiError) {
+            reduce { state.copy(saving = false, editError = e.message) }
+        }
+    }
+
     fun logOut() = intent {
         repository.signOut()
         postSideEffect(AccountSideEffect.LoggedOut)

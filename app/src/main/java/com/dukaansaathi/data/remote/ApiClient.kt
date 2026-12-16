@@ -18,6 +18,8 @@ class ApiClient(private val baseUrl: String, private val token: () -> String) {
 
     suspend fun post(path: String, body: JSONObject? = null): String = send("POST", path, body)
 
+    suspend fun put(path: String, body: JSONObject): String = send("PUT", path, body)
+
     suspend fun delete(path: String, body: JSONObject): String = send("DELETE", path, body)
 
     private suspend fun send(method: String, path: String, body: JSONObject?): String = withContext(Dispatchers.IO) {

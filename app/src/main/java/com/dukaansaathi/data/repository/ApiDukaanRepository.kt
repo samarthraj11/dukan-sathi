@@ -106,6 +106,11 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
     override fun shopName() = session.shopName
     override fun address() = session.address
 
+    override suspend fun updateAddress(address: String) {
+        val saved = JSONObject(api.put("/api/me/address", JSONObject().put("address", address.trim()))).textOrNull("address").orEmpty()
+        session.address = saved
+    }
+
     override suspend fun sync() = signedIn { syncing.withLock { load() } }
 
     private suspend fun load() {

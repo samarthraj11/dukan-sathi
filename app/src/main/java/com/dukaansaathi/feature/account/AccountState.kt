@@ -12,4 +12,9 @@ data class AccountState(
     val pin: String = "",
     val deleteError: String = "",
     val deleting: Boolean = false,
+    // The edit address sheet: open, the text typed so far, saving, and the server's answer.
+    val editOpen: Boolean = false,
+    val draft: String = "",
+    val saving: Boolean = false,
+    val editError: String = "",
 )

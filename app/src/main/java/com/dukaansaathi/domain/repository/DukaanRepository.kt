@@ -33,6 +33,9 @@ interface DukaanRepository {
     fun shopName(): String
     fun address(): String
 
+    /** Saves the shop address; an empty one clears it. */
+    suspend fun updateAddress(address: String)
+
     /** Emits when the server no longer accepts this login. */
     val sessionExpired: Flow<Unit>
 
