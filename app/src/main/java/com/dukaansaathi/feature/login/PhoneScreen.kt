@@ -225,8 +225,8 @@ private fun LangTab(label: String, selected: Boolean, size: androidx.compose.ui.
             .drawBehind {
                 if (selected) drawRect(Ds.Primary, Offset(0f, this.size.height - 3.dp.toPx()), Size(this.size.width, 3.dp.toPx()))
             }
-            .padding(horizontal = 10.dp),
-        contentAlignment = Alignment.Center,
+            .padding(start = 10.dp, end = 10.dp, bottom = 5.dp),
+        contentAlignment = Alignment.BottomCenter, // text sits just above the underline; the 48dp touch area stays
     ) {
         Text(label, fontSize = size, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, color = if (selected) Ds.Ink else Ds.Sub)
     }
