@@ -56,14 +56,14 @@ fun PhoneField(
                 .drawBehind { drawRect(Ds.LineStrong, Offset(size.width - 2.dp.toPx(), 0f), Size(2.dp.toPx(), size.height)) }
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
-        ) { Text("+91", fontSize = 30.sp, fontWeight = FontWeight.Bold) }
+        ) { Text("+91", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
 
         BasicTextField(
             value = number,
             onValueChange = onNumber,
             modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
             singleLine = true,
-            textStyle = TextStyle(fontFamily = Mukta, fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.04.em, color = Ds.Ink),
+            textStyle = TextStyle(fontFamily = Mukta, fontSize = 20.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.04.em, color = Ds.Ink),
             cursorBrush = SolidColor(Ds.Primary),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onDone() }),
@@ -71,7 +71,7 @@ fun PhoneField(
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (number.text.isEmpty()) {
-                        Text(placeholder, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = Ds.LineStrong, maxLines = 1) // words, so smaller than the digits
+                        Text(placeholder, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Ds.LineStrong, maxLines = 1) // words, so smaller than the digits
                     }
                     inner()
                 }
