@@ -49,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -57,6 +58,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import com.dukaansaathi.core.i18n.dayText
+import com.dukaansaathi.core.i18n.AppLanguage
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -83,7 +85,8 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
     }
     val active = state.activeOrder
 
-    Column(Modifier.fillMaxSize().background(Cream)) {
+    Box(Modifier.fillMaxSize().background(Cream)) {
+    Column(Modifier.fillMaxSize()) {
         // The whole page scrolls as one, so a pull from the top band reloads it.
         PullToRefresh(state.loading, vm::refresh, Modifier.weight(1f)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -96,11 +99,11 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                 .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = BAND_BELOW.dp),
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                // The app's mark on a white disc.
+                // The app's mark on a white tile the same size and shape as the cart button.
                 Box(
                     Modifier
                         .size(40.dp)
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(12.dp))
                         .background(Color.White)
                         .semantics { contentDescription = state.shopName },
                     contentAlignment = Alignment.Center,
@@ -108,7 +111,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                     androidx.compose.foundation.Image(
                         androidx.compose.ui.res.painterResource(com.dukaansaathi.R.drawable.logo_mark),
                         contentDescription = null,
-                        modifier = Modifier.size(24.dp), // 8dp of white all round inside the 40dp disc
+                        modifier = Modifier.size(24.dp), // 8dp of white all round inside the 40dp tile
                     )
                 }
                 Spacer(Modifier.weight(1f))
@@ -169,6 +172,8 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
             height = 64.dp,
             fontSize = 24.sp,
         )
+    }
+    LanguageButton(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 100.dp))
     }
 
     if (sheetOpen) {
@@ -329,5 +334,30 @@ private fun OrderRow(order: Order, arts: List<Art>, onOpen: () -> Unit) {
             Spacer(Modifier.weight(1f))
             OutlinedAction(tr("View details", "ब्योरा देखें"), onOpen)
         }
+    }
+}
+
+/** Floating button that flips the whole app between English and Hindi. It names the language it will switch to. */
+@Composable
+private fun LanguageButton(modifier: Modifier = Modifier) {
+    val target = if (AppLanguage.hindi) "English" else "हिन्दी"
+    val outline = androidx.compose.ui.graphics.lerp(Color.White, Ds.Primary, 0.6f)
+    val label = androidx.compose.ui.graphics.lerp(Ds.Primary, Color.Black, 0.3f)
+    val container = androidx.compose.ui.graphics.lerp(Color.White, Ds.Primary, 0.15f)
+    Row(
+        modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(container)
+            .border(1.5.dp, outline, RoundedCornerShape(24.dp))
+            .clickable { AppLanguage.choose(!AppLanguage.hindi) }
+            .padding(horizontal = 16.dp)
+            .semantics { contentDescription = tr("Switch to Hindi", "अंग्रेज़ी में बदलें") },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // A globe is the familiar sign for language; the word names where it goes.
+        Icon(Icons.Outlined.Language, null, Modifier.size(22.dp), tint = label)
+        Text(target, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = label)
     }
 }
