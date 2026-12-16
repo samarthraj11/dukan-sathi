@@ -96,8 +96,8 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String, String
                 .padding(start = 24.dp, end = 24.dp, top = 20.dp),
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                LangTab(tr("English", "अंग्रेज़ी"), !AppLanguage.hindi, 20.sp) { AppLanguage.choose(false) }
-                LangTab("हिन्दी", AppLanguage.hindi, 21.sp) { AppLanguage.choose(true) }
+                LangTab(tr("English", "अंग्रेज़ी"), !AppLanguage.hindi, 16.sp) { AppLanguage.choose(false) }
+                LangTab("हिन्दी", AppLanguage.hindi, 17.sp) { AppLanguage.choose(true) }
             }
 
             androidx.compose.foundation.Image(
