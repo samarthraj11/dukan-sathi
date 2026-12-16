@@ -7,11 +7,28 @@ import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 class PhoneViewModel(private val repository: DukaanRepository) : ViewModel(), OrbitContainerHost<PhoneState, PhoneState, PhoneSideEffect> {
-    override val container = orbitContainer<PhoneState, PhoneSideEffect>(PhoneState())
+    override val container = orbitContainer<PhoneState, PhoneSideEffect>(
+        PhoneState(rememberedPhone = repository.rememberedPhone(), rememberedShop = repository.rememberedShopName()),
+    )
 
     fun setPhone(phone: String) = intent {
         // A changed number has to be checked again.
-        reduce { state.copy(phone = phone, isNew = state.isNew && phone == state.phone, error = "") }
+        reduce { state.copy(phone = phone, isNew = false, confirming = false, error = "") }
+    }
+
+    /** "No, change number": back to the number box with the digits still there to fix. */
+    fun changeNumber() = intent { reduce { state.copy(confirming = false, isNew = false) } }
+
+    /** "Yes, create new shop": the number is confirmed, so the name and address boxes open. */
+    fun confirmNew() = intent { reduce { state.copy(confirming = false, isNew = true) } }
+
+    /** "Use a different number": drops the remembered-shop tile so the number box shows. */
+    fun useOtherNumber() = intent { reduce { state.copy(rememberedPhone = "", rememberedShop = "", phone = "", error = "") } }
+
+    /** One tap on the remembered shop. */
+    fun continueAsRemembered() = intent {
+        reduce { state.copy(phone = state.rememberedPhone, isNew = false, confirming = false, error = "") }
+        check()
     }
 
     fun setName(name: String) = intent { reduce { state.copy(name = name) } }
@@ -20,7 +37,7 @@ class PhoneViewModel(private val repository: DukaanRepository) : ViewModel(), Or
 
     /** A number with a PIN goes straight on. A new one is first offered the optional name and address. */
     fun continueToPin() = intent {
-        if (!state.ready) return@intent
+        if (!state.ready || state.confirming) return@intent
         if (state.isNew) {
             postSideEffect(PhoneSideEffect.OpenPin(state.phone, returning = false, name = state.name.trim(), address = state.address.trim()))
         } else {
@@ -30,7 +47,7 @@ class PhoneViewModel(private val repository: DukaanRepository) : ViewModel(), Or
 
     /** A number picked from the phone's own list needs no Continue tap: it is checked straight away. */
     fun pickPhone(phone: String) = intent {
-        reduce { state.copy(phone = phone, isNew = false, error = "") }
+        reduce { state.copy(phone = phone, isNew = false, confirming = false, error = "") }
         check()
     }
 
@@ -40,7 +57,13 @@ class PhoneViewModel(private val repository: DukaanRepository) : ViewModel(), Or
         reduce { state.copy(busy = true, error = "") }
         try {
             val returning = repository.isRegistered(phone)
-            reduce { state.copy(busy = false, isNew = !returning) }
+            // An unknown number is not accepted at once: it may be a slip of the finger on an existing shop's number.
+            reduce { state.copy(busy = false, isNew = false, confirming = !returning) }
+            if (!returning && phone == state.rememberedPhone) {
+                // The remembered shop no longer exists on the server (for example it was deleted).
+                repository.forgetRememberedShop()
+                reduce { state.copy(rememberedPhone = "", rememberedShop = "") }
+            }
             if (returning) postSideEffect(PhoneSideEffect.OpenPin(phone, returning = true, name = ""))
         } catch (e: ApiError) {
             reduce { state.copy(busy = false, error = e.message) }

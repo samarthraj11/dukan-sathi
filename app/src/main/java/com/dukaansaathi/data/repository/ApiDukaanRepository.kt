@@ -75,6 +75,8 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
         session.phone = phone
         session.shopName = user.textOrNull("shopName").orEmpty()
         session.address = user.textOrNull("address").orEmpty()
+        session.lastPhone = phone
+        session.lastShopName = session.shopName
     }
 
     override suspend fun signOut() {
@@ -89,6 +91,7 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
     override suspend fun deleteAccount(pin: String) {
         signedIn { api.delete("/api/me", JSONObject().put("pin", pin)) }
         forget()
+        session.forgetLastShop() // the account is gone, so there is nothing to offer next time
     }
 
     private fun forget() {
@@ -102,6 +105,9 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
     }
 
     override fun isSignedIn() = session.token.isNotEmpty()
+    override fun rememberedPhone() = session.lastPhone
+    override fun rememberedShopName() = session.lastShopName
+    override fun forgetRememberedShop() = session.forgetLastShop()
     override fun phone() = session.phone
     override fun shopName() = session.shopName
     override fun address() = session.address

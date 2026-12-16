@@ -12,6 +12,18 @@ class SessionStore(context: Context) {
     var address: String by Pref("address")
     var distributorId: String by Pref("distributorId")
 
+    // Kept apart from the login so signing out (or an expired login) still leaves the shop recognisable.
+    private val remembered = context.getSharedPreferences("dukaan_remembered", Context.MODE_PRIVATE)
+
+    var lastPhone: String
+        get() = remembered.getString("phone", "").orEmpty()
+        set(value) = remembered.edit().putString("phone", value).apply()
+    var lastShopName: String
+        get() = remembered.getString("shopName", "").orEmpty()
+        set(value) = remembered.edit().putString("shopName", value).apply()
+
+    fun forgetLastShop() = remembered.edit().clear().apply()
+
     fun clear() = prefs.edit().clear().apply()
 
     private inner class Pref(private val key: String) {

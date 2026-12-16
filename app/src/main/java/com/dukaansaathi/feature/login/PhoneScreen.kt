@@ -70,7 +70,7 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String, String
     // Offered once when the screen opens; typing the number instead is always possible.
     var offered by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        if (!offered && state.phone.isEmpty()) pickNumber()
+        if (!offered && state.phone.isEmpty() && state.rememberedPhone.isEmpty()) pickNumber()
         offered = true
     }
     val scroll = rememberScrollState()
@@ -130,8 +130,13 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String, String
                 }
             }
 
+            if (state.rememberedPhone.isNotEmpty()) {
+                // Seen on this phone before: one tap, no number to type (and so none to mistype).
+                RememberedShop(state.rememberedShop, state.rememberedPhone, state.busy, vm::continueAsRemembered, vm::useOtherNumber)
+            } else {
             Text(tr("Mobile number / ID", "मोबाइल नंबर / आईडी"), Modifier.padding(top = 32.dp, bottom = 8.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             PhoneField(state.phone, vm::setPhone, "98765 43210") { vm.continueToPin() }
+            if (state.confirming) ConfirmNewNumber(state.phone)
             if (state.isNew) {
                 val focus = LocalFocusManager.current
                 SignupField(
@@ -146,13 +151,19 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String, String
                 ) { vm.continueToPin() }
             }
             Text(tr("Next you will set a 4-digit PIN. No OTP needed.", "आगे आप 4 अंकों का पिन बनाएँगे। ओटीपी की ज़रूरत नहीं।"), Modifier.padding(top = 8.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)
+            }
         }
 
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = if (keyboardOpen) 12.dp else 32.dp)) {
             if (state.error.isNotEmpty()) {
                 Text(state.error, Modifier.padding(bottom = 10.dp), color = Ds.Stamp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp)
             }
-            PrimaryButton(tr("Continue", "आगे बढ़ें"), vm::continueToPin, enabled = ready, height = 68.dp, fontSize = 25.sp, loading = state.busy)
+            if (state.confirming) {
+                PrimaryButton(tr("Yes, create new shop", "हाँ, नई दुकान बनाएँ"), vm::confirmNew, height = 68.dp, fontSize = 25.sp)
+                PrimaryButton(tr("No, change number", "नहीं, नंबर बदलें"), vm::changeNumber, Modifier.padding(top = 12.dp), height = 68.dp, fontSize = 25.sp, color = Ds.Sub)
+            } else if (state.rememberedPhone.isEmpty()) {
+                PrimaryButton(tr("Continue", "आगे बढ़ें"), vm::continueToPin, enabled = ready, height = 68.dp, fontSize = 25.sp, loading = state.busy)
+            }
             // Left out while typing to give the number field more room.
             if (!keyboardOpen) {
                 Text(tr("Distributor? Use the number registered with us.", "वितरक हैं? हमारे पास दर्ज नंबर इस्तेमाल करें।"), Modifier.padding(top = 14.dp), fontSize = 18.sp, color = Ds.Sub, lineHeight = 25.sp)
@@ -215,5 +226,48 @@ private fun LangTab(label: String, selected: Boolean, size: androidx.compose.ui.
         contentAlignment = Alignment.Center,
     ) {
         Text(label, fontSize = size, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, color = if (selected) Ds.Ink else Ds.Sub)
+    }
+}
+
+/** The shop last used on this phone: tap to carry on to its PIN. */
+@Composable
+private fun RememberedShop(shop: String, phone: String, busy: Boolean, onContinue: () -> Unit, onOther: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Text(tr("Welcome back", "वापसी पर स्वागत है"), Modifier.padding(top = 32.dp, bottom = 8.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .border(2.5.dp, Ds.Primary, shape)
+            .clickable(enabled = !busy, onClick = onContinue)
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (shop.isNotBlank()) Text(shop, fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 33.sp)
+        Text("+91 ${phone.take(5)} ${phone.drop(5)}", fontSize = if (shop.isBlank()) 26.sp else 22.sp, fontWeight = FontWeight.SemiBold, color = if (shop.isBlank()) Ds.Ink else Ds.Sub)
+        Text(
+            if (busy) tr("Checking…", "जाँच रहे हैं…") else tr("Tap to continue", "आगे बढ़ने के लिए दबाएँ"),
+            Modifier.padding(top = 6.dp), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Ds.Primary,
+        )
+    }
+    Box(Modifier.heightIn(min = 56.dp).clickable(onClick = onOther).padding(top = 12.dp), contentAlignment = Alignment.CenterStart) {
+        Text(tr("Not your shop? Use a different number", "आपकी दुकान नहीं? दूसरा नंबर इस्तेमाल करें"), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Ds.Sub, lineHeight = 27.sp)
+    }
+}
+
+/** Shown when the number is not registered: asks to check it before a new shop is made. */
+@Composable
+private fun ConfirmNewNumber(phone: String) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        Modifier.padding(top = 20.dp).fillMaxWidth().clip(shape).border(2.dp, Ds.LineStrong, shape).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(tr("This number is new. Is it correct?", "यह नंबर नया है। क्या यह सही है?"), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, lineHeight = 29.sp)
+        Text("${phone.take(5)} ${phone.drop(5)}", fontSize = 38.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Text(
+            tr("A new shop will be made with this number. Used this app before? Check your number.", "इस नंबर से नई दुकान बनेगी। पहले ऐप चलाया है? अपना नंबर जाँच लें।"),
+            fontSize = 19.sp, color = Ds.Sub, lineHeight = 26.sp,
+        )
     }
 }

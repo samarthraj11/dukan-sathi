@@ -29,6 +29,11 @@ interface DukaanRepository {
     /** Removes this shop's account for good, after checking its PIN. Open orders are cancelled. */
     suspend fun deleteAccount(pin: String)
     fun isSignedIn(): Boolean
+
+    /** The number last signed in on this phone, kept after sign-out so the login can offer it in one tap. Empty if none. */
+    fun rememberedPhone(): String
+    fun rememberedShopName(): String
+    fun forgetRememberedShop()
     fun phone(): String
     fun shopName(): String
     fun address(): String
