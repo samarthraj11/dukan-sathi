@@ -85,8 +85,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
     }
     val active = state.activeOrder
 
-    Box(Modifier.fillMaxSize().background(Cream)) {
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(Cream)) {
         // The whole page scrolls as one, so a pull from the top band reloads it.
         PullToRefresh(state.loading, vm::refresh, Modifier.weight(1f)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -118,7 +117,10 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                 DistributorChip(distributor, small = true, onClick = { sheetOpen = true })
                 CartButton(state.cartProducts, onOpenCart, small = true)
             }
-            Text(headline(active?.status, state.history.isEmpty()), Modifier.padding(top = 22.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            Row(Modifier.fillMaxWidth().padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(headline(active?.status, state.history.isEmpty()), Modifier.weight(1f), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                LanguageButton()
+            }
         }
 
         val callDistributor = {
@@ -172,8 +174,6 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
             height = 64.dp,
             fontSize = 24.sp,
         )
-    }
-    LanguageButton(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 100.dp))
     }
 
     if (sheetOpen) {
@@ -337,7 +337,7 @@ private fun OrderRow(order: Order, arts: List<Art>, onOpen: () -> Unit) {
     }
 }
 
-/** Floating button that flips the whole app between English and Hindi. It names the language it will switch to. */
+/** Flips the whole app between English and Hindi. It names the language it will switch to. */
 @Composable
 private fun LanguageButton(modifier: Modifier = Modifier) {
     val target = if (AppLanguage.hindi) "English" else "हिन्दी"
@@ -346,18 +346,18 @@ private fun LanguageButton(modifier: Modifier = Modifier) {
     val container = androidx.compose.ui.graphics.lerp(Color.White, Ds.Primary, 0.15f)
     Row(
         modifier
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .heightIn(min = 44.dp)
+            .clip(RoundedCornerShape(22.dp))
             .background(container)
-            .border(1.5.dp, outline, RoundedCornerShape(24.dp))
+            .border(1.5.dp, outline, RoundedCornerShape(22.dp))
             .clickable { AppLanguage.choose(!AppLanguage.hindi) }
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 14.dp)
             .semantics { contentDescription = tr("Switch to Hindi", "अंग्रेज़ी में बदलें") },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // A globe is the familiar sign for language; the word names where it goes.
-        Icon(Icons.Outlined.Language, null, Modifier.size(22.dp), tint = label)
-        Text(target, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = label)
+        Icon(Icons.Outlined.Language, null, Modifier.size(20.dp), tint = label)
+        Text(target, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = label)
     }
 }
