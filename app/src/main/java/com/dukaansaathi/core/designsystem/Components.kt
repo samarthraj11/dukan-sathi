@@ -1,5 +1,6 @@
 package com.dukaansaathi.core.designsystem
 
+import androidx.compose.ui.layout.layout
 import com.dukaansaathi.core.i18n.tr
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.text.KeyboardActions
@@ -509,4 +510,11 @@ fun PullToRefresh(refreshing: Boolean, onRefresh: () -> Unit, modifier: Modifier
         },
         content = { content() },
     )
+}
+
+/** Mukta leaves a lot of air above and below a line; this takes [by] off each side. */
+fun Modifier.trimLine(by: Dp) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val cut = by.roundToPx()
+    layout(placeable.width, placeable.height - 2 * cut) { placeable.place(0, -cut) }
 }

@@ -322,21 +322,21 @@ private fun OutlinedAction(text: String, onClick: () -> Unit, arrow: Boolean = f
 private fun OrderRow(order: Order, distributorName: String, onOpen: () -> Unit) {
     val lines = order.lines
     val shape = RoundedCornerShape(16.dp)
-    Column(Modifier.fillMaxWidth().clip(shape).background(Color.White).border(1.dp, CardLine, shape).clickable(onClick = onOpen).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().clip(shape).background(Color.White).border(1.dp, CardLine, shape).clickable(onClick = onOpen).padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(order.number, Modifier.weight(1f), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Ds.Primary)
-            Text(pieces(order.pcs), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(order.number, Modifier.weight(1f).trimLine(6.dp), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Ds.Primary)
+            Text(pieces(order.pcs), Modifier.trimLine(6.dp), fontSize = 24.sp, fontWeight = FontWeight.Bold)
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(order.date, fontSize = 17.sp, color = Ds.Sub, maxLines = 1)
+        Row(Modifier.padding(top = 2.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(order.date, Modifier.trimLine(4.dp), fontSize = 17.sp, color = Ds.Sub, maxLines = 1)
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { StatusPill(order.status) }
         }
-        Row(Modifier.padding(top = 10.dp).fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.padding(top = 6.dp).fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (lines.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val count = if (lines.size == 1) tr("1 item", "1 सामान") else tr("${lines.size} items", "${lines.size} सामान")
-                        Text(count, Modifier.padding(end = 4.dp), fontSize = 17.sp)
+                        Text(count, Modifier.padding(end = 4.dp).trimLine(4.dp), fontSize = 17.sp)
                         // One product has room for its number of packets; more show as pictures only.
                         lines.take(3).forEach { ProductArt(it.art, Modifier.size(32.dp).clip(RoundedCornerShape(8.dp))) }
                         if (lines.size == 1) Text("x${lines[0].pcs}", fontSize = 17.sp)
@@ -348,7 +348,7 @@ private fun OrderRow(order: Order, distributorName: String, onOpen: () -> Unit) 
                         withStyle(SpanStyle(color = Ds.Sub)) { append(tr("Distributor: ", "वितरक: ")) }
                         append(distributorName)
                     },
-                    fontSize = 16.sp, lineHeight = 21.sp,
+                    fontSize = 16.sp, lineHeight = 21.sp, modifier = Modifier.trimLine(3.dp),
                 )
             }
             OutlinedAction(tr("View order", "ऑर्डर देखें"), onOpen, arrow = true)
@@ -373,7 +373,7 @@ private fun StatusPill(status: OrderStatus) {
         OrderStatus.Rejected, OrderStatus.Cancelled -> Triple(Ds.Soft, Ds.Stamp, Icons.Rounded.Close)
     }
     Row(
-        Modifier.clip(RoundedCornerShape(8.dp)).background(fill).padding(horizontal = 8.dp, vertical = 2.dp),
+        Modifier.clip(RoundedCornerShape(8.dp)).background(fill).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {

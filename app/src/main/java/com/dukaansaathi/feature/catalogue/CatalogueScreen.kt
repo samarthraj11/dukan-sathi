@@ -34,8 +34,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import android.content.ActivityNotFoundException
@@ -169,13 +167,6 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
             onAddDistributor()
         })
     }
-}
-
-/** Mukta leaves a lot of air above and below a line; this takes [by] off each side. */
-private fun Modifier.trimLine(by: Dp) = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    val cut = by.roundToPx()
-    layout(placeable.width, placeable.height - 2 * cut) { placeable.place(0, -cut) }
 }
 
 private val PageBg = Color(0xFFF7F6F2)
