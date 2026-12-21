@@ -19,4 +19,15 @@ class OrdersViewModel(private val repository: DukaanRepository) : ViewModel(), O
         }
     }
     fun setFilter(filter: String) = intent { reduce { state.copy(filter = filter) } }
+
+    /** Tapping the chosen status again takes it off. */
+    fun toggleStatus(status: StatusFilter) = intent {
+        reduce { state.copy(status = if (state.status == status) StatusFilter.Any else status) }
+    }
+
+    fun showAll() = intent { reduce { state.copy(filter = ALL_DISTRIBUTORS, status = StatusFilter.Any) } }
+
+    fun toggleSearch() = intent { reduce { state.copy(searching = !state.searching, query = "") } }
+
+    fun setQuery(query: String) = intent { reduce { state.copy(query = query) } }
 }

@@ -46,5 +46,8 @@ fun dayText(time: Long): String {
     return if (today) tr("Today", "आज") else SimpleDateFormat("EEE d MMM", AppLanguage.locale).format(then.time)
 }
 
+/** "4:13 PM" in the app's language. */
+fun timeText(time: Long): String = SimpleDateFormat("h:mm a", AppLanguage.locale).format(Date(time))
+
 /** "9 Dec, 4:13 PM" in the app's language. */
 fun dayAndTimeText(time: Long): String = SimpleDateFormat("d MMM, h:mm a", AppLanguage.locale).format(Date(time))
