@@ -224,7 +224,7 @@ private fun ActiveOrderCard(order: Order, canCall: Boolean, onCall: () -> Unit, 
                 tr("No need to call. We will tell you about every step.", "फ़ोन की ज़रूरत नहीं। हर कदम की ख़बर हम देंगे।"),
                 Modifier.weight(1f), fontSize = 17.sp, lineHeight = 23.sp,
             )
-            if (canCall) OutlinedAction(tr("Call", "फ़ोन"), onCall, icon = true)
+            if (canCall) CallButton(onCall)
         }
     }
 }
@@ -270,6 +270,23 @@ private fun ProgressLine(order: Order) {
     }
 }
 
+/** The phone sign in a tinted circle. */
+@Composable
+private fun CallButton(onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(lerp(Color.White, Ds.Primary, 0.15f))
+            .border(1.5.dp, lerp(Color.White, Ds.Primary, 0.6f), CircleShape)
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = tr("Call the distributor", "वितरक को फ़ोन करें") },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Rounded.Phone, null, Modifier.size(22.dp), tint = lerp(Ds.Primary, Color.Black, 0.3f))
+    }
+}
+
 /** Just the words and an arrow, with a full-size touch area. */
 @Composable
 private fun TextAction(text: String, onClick: () -> Unit) {
@@ -286,7 +303,7 @@ private fun TextAction(text: String, onClick: () -> Unit) {
 
 /** A white button with a mid-tone border, for the quiet actions on a card. */
 @Composable
-private fun OutlinedAction(text: String, onClick: () -> Unit, icon: Boolean = false, arrow: Boolean = false) {
+private fun OutlinedAction(text: String, onClick: () -> Unit, arrow: Boolean = false) {
     val outline = androidx.compose.ui.graphics.lerp(Color.White, Ds.Primary, 0.6f)
     val label = androidx.compose.ui.graphics.lerp(Ds.Primary, Color.Black, 0.3f)
     val shape = RoundedCornerShape(10.dp)
@@ -295,7 +312,6 @@ private fun OutlinedAction(text: String, onClick: () -> Unit, icon: Boolean = fa
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (icon) Icon(Icons.Rounded.Phone, null, Modifier.size(20.dp), tint = label)
         Text(text, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = label)
         if (arrow) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(22.dp), tint = label)
     }
