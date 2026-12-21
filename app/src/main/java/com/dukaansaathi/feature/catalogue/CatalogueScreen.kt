@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -34,11 +33,24 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.speech.RecognizerIntent
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.outlined.ShoppingCart
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalContext
+import com.dukaansaathi.core.i18n.AppLanguage
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -78,123 +90,37 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
     val items = state.items
     val totals = state.totals
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(PageBg)) {
         Column(
             Modifier
                 .fillMaxWidth()
                 .background(Ds.Gold)
                 .statusBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                DistributorChip(distributor, compact = true, onClick = { sheetOpen = true })
-                CartButton(state.totals.lines.size, onOpenCart, Modifier.padding(start = 10.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                DistributorChip(distributor, small = true, raised = true, onClick = { sheetOpen = true })
+                Spacer(Modifier.weight(1f))
+                CartPill(totals.pcs, onOpenCart)
             }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.White)
-                    .padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Icon(Icons.Rounded.Search, null, Modifier.size(26.dp), tint = Ds.Sub)
-                val (search, onSearch) = rememberEndCursorText(query, vm::setQuery)
-                BasicTextField(
-                    value = search,
-                    onValueChange = onSearch,
-                    modifier = Modifier.weight(1f).semantics { contentDescription = tr("Search products", "सामान खोजें") },
-                    singleLine = true,
-                    textStyle = TextStyle(fontFamily = Mukta, fontSize = 22.sp, fontWeight = FontWeight.Medium, color = Ds.Ink),
-                    cursorBrush = SolidColor(Ds.Primary),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    decorationBox = { inner ->
-                        Box(contentAlignment = Alignment.CenterStart) {
-                            if (search.text.isEmpty()) Text(tr("Search", "खोजें"), fontSize = 22.sp, fontWeight = FontWeight.Medium, color = Ds.Sub)
-                            inner()
-                        }
-                    },
-                )
-            }
+            SearchBox(query, vm::setQuery)
         }
 
-        Row(Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FilterChip(tr("All", "सभी"), filter == CatalogueFilter.All) { vm.setFilter(CatalogueFilter.All) }
-            FilterChip(tr("Usual", "रोज़ का"), filter == CatalogueFilter.Usual) { vm.setFilter(CatalogueFilter.Usual) }
-            FilterChip(tr("Offers", "ऑफ़र"), filter == CatalogueFilter.Offers, highlight = true) { vm.setFilter(CatalogueFilter.Offers) }
+            FilterChip(tr("Sweet", "मीठा"), filter == CatalogueFilter.Sweet) { vm.setFilter(CatalogueFilter.Sweet) }
+            FilterChip(tr("Salty", "नमकीन"), filter == CatalogueFilter.Salty) { vm.setFilter(CatalogueFilter.Salty) }
         }
 
         Box(Modifier.weight(1f)) {
             LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 96.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 84.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(items, key = { it.id }) { p ->
-                    val qty = state.quantities[p.id] ?: Qty()
-                    Row(
-                        Modifier.fillMaxWidth().clickable(enabled = p.stock != Stock.Out) { editing = p }.padding(vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        ProductArt(p.art, Modifier.size(72.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                buildAnnotatedString {
-                                    append(p.name)
-                                    withStyle(SpanStyle(fontSize = 17.sp, fontWeight = FontWeight.Medium, color = Ds.Sub)) { append("  ${p.size}") }
-                                },
-                                fontSize = 21.sp,
-                                fontWeight = FontWeight.Bold,
-                                lineHeight = 24.sp,
-                            )
-                            Row(Modifier.heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                when (p.stock) {
-                                    Stock.In -> Box(Modifier.size(10.dp).clip(CircleShape).background(Ds.Green))
-                                    Stock.Low -> {
-                                        Box(Modifier.size(10.dp).clip(CircleShape).background(Ds.Amber))
-                                        Text(p.left?.let { tr("$it bundles left", "$it बंडल बचे") } ?: tr("Few left", "थोड़ा बचा"), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ds.AmberText)
-                                    }
-                                    Stock.Out -> Text(tr("Out of stock", "स्टॉक में नहीं"), fontSize = 17.sp, color = Ds.Sub)
-                                }
-                                p.offer?.let {
-                                    Text(
-                                        it,
-                                        Modifier.clip(RoundedCornerShape(6.dp)).background(Ds.Gold).padding(horizontal = 8.dp),
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                }
-                            }
-                        }
-                        if (p.stock == Stock.Out) {
-                            // Nothing to add.
-                        } else if (qty.isEmpty) {
-                            Box(
-                                Modifier
-                                    .heightIn(min = 48.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Ds.Primary)
-                                    .semantics { contentDescription = tr("Add ${p.name}", "${p.name} जोड़ें") }
-                                    .padding(horizontal = 24.dp),
-                                contentAlignment = Alignment.Center,
-                            ) { Text(tr("Add", "जोड़ें"), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
-                        } else {
-                            Box(
-                                Modifier
-                                    .heightIn(min = 48.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Ds.GoldTint)
-                                    .border(2.dp, Ds.Primary, RoundedCornerShape(10.dp))
-                                    .semantics { contentDescription = tr("${p.name}, ${p.pcs(qty)} pieces. Change", "${p.name}, ${p.pcs(qty)} पीस। बदलें") }
-                                    .padding(horizontal = 14.dp),
-                                contentAlignment = Alignment.Center,
-                            ) { Text("${p.pcs(qty)} " + tr("pcs", "पीस"), color = Ds.Primary, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
-                        }
-                    }
-                    HorizontalDivider(color = Ds.Line)
+                    ProductCard(p, state.quantities[p.id] ?: Qty()) { editing = p }
                 }
                 if (items.isEmpty()) {
                     item {
@@ -205,29 +131,25 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
             }
 
             if (totals.pcs > 0) {
+                val shape = RoundedCornerShape(16.dp)
                 Row(
                     Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(start = 24.dp, end = 24.dp, bottom = 12.dp)
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Ds.Primary)
-                        .padding(start = 18.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                        .padding(bottom = 12.dp)
+                        .shadow(6.dp, shape)
+                        .clip(shape)
+                        .background(lerp(Color.White, Ds.Primary, 0.12f))
+                        .border(1.5.dp, lerp(Color.White, Ds.Primary, 0.6f), shape)
+                        .clickable(onClick = onOpenCart)
+                        .heightIn(min = 56.dp)
+                        .padding(horizontal = 18.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Column {
-                        Text(pieces(totals.pcs), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Box(
-                        Modifier
-                            .heightIn(min = 54.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Ds.Gold)
-                            .clickable(onClick = onOpenCart)
-                            .padding(horizontal = 22.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { Text(tr("View cart", "कार्ट देखें"), fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+                    val ink = lerp(Ds.Primary, Color.Black, 0.3f)
+                    Icon(Icons.Outlined.ShoppingCart, null, Modifier.size(24.dp), tint = ink)
+                    Text(tr("${pieces(totals.pcs)} added • View cart", "${pieces(totals.pcs)} जोड़े • कार्ट देखें"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = ink)
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(22.dp), tint = ink)
                 }
             }
         }
@@ -250,24 +172,158 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
     }
 }
 
+private val PageBg = Color(0xFFF7F6F2)
+private val CardLine = Color(0xFFDDD8CC)
+
+/** The cart, saying how much is in it once something is. */
 @Composable
-private fun FilterChip(label: String, selected: Boolean, highlight: Boolean = false, onClick: () -> Unit) {
+private fun CartPill(pcs: Int, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier
+            .shadow(3.dp, shape)
+            .clip(shape)
+            .background(Color.White)
+            .clickable(onClick = onClick)
+            .heightIn(min = 46.dp)
+            .padding(horizontal = 12.dp)
+            .semantics(mergeDescendants = true) { contentDescription = tr("Cart", "कार्ट") },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(Icons.Outlined.ShoppingCart, null, Modifier.size(23.dp))
+        if (pcs > 0) Text(pieces(pcs), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** Type to search, or tap the microphone and say the name. */
+@Composable
+private fun SearchBox(query: String, onChange: (String) -> Unit) {
+    val context = LocalContext.current
+    val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let(onChange)
+    }
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier.fillMaxWidth().shadow(3.dp, shape).clip(shape).background(Color.White).heightIn(min = 56.dp).padding(start = 14.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(Icons.Rounded.Search, null, Modifier.size(26.dp), tint = Ds.Sub)
+        val (search, onSearch) = rememberEndCursorText(query, onChange)
+        BasicTextField(
+            value = search,
+            onValueChange = onSearch,
+            modifier = Modifier.weight(1f).semantics { contentDescription = tr("Search products", "सामान खोजें") },
+            singleLine = true,
+            textStyle = TextStyle(fontFamily = Mukta, fontSize = 20.sp, fontWeight = FontWeight.Medium, color = Ds.Ink),
+            cursorBrush = SolidColor(Ds.Primary),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            decorationBox = { inner ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (search.text.isEmpty()) Text(tr("Search biscuits and cakes", "बिस्कुट और केक खोजें"), fontSize = 19.sp, color = Ds.Sub, maxLines = 1)
+                    inner()
+                }
+            },
+        )
+        Box(
+            Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .clickable {
+                    val ask = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (AppLanguage.hindi) "hi-IN" else "en-IN")
+                    try {
+                        speech.launch(ask)
+                    } catch (e: ActivityNotFoundException) {
+                        Toast.makeText(context, tr("Voice search is not available on this phone", "इस फ़ोन पर बोलकर खोजना उपलब्ध नहीं"), Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .semantics { contentDescription = tr("Search by voice", "बोलकर खोजें") },
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Rounded.Mic, null, Modifier.size(26.dp), tint = Ds.Sub) }
+    }
+}
+
+@Composable
+private fun ProductCard(p: Product, qty: Qty, onEdit: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Color.White)
+            .border(1.dp, CardLine, shape)
+            .clickable(enabled = p.stock != Stock.Out, onClick = onEdit)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        ProductArt(p.art, Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                buildAnnotatedString {
+                    append(p.name)
+                    withStyle(SpanStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Ds.Sub)) { append("  ${p.size.replace(' ', '\u00A0')}") }
+                },
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 24.sp,
+            )
+            p.offer?.let {
+                Text(
+                    tr("Scheme: $it", "स्कीम: $it"),
+                    Modifier.clip(RoundedCornerShape(6.dp)).background(Ds.Gold).padding(horizontal = 8.dp),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                val (dot, ink, label) = when (p.stock) {
+                    Stock.In -> Triple(Ds.Green, Ds.GreenText, tr("In stock", "स्टॉक में है"))
+                    Stock.Low -> Triple(Ds.Amber, Ds.AmberText, p.left?.let { tr("Only $it bundles left", "बस $it बंडल बचे") } ?: tr("Few left", "थोड़ा बचा"))
+                    Stock.Out -> Triple(Ds.LineStrong, Ds.Sub, tr("Out of stock", "स्टॉक में नहीं"))
+                }
+                Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
+                Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = ink, lineHeight = 21.sp)
+            }
+        }
+        if (p.stock != Stock.Out) {
+            // The whole card opens the quantity sheet; this shows what is chosen.
+            val buttonShape = RoundedCornerShape(10.dp)
+            val empty = qty.isEmpty
+            Row(
+                Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(buttonShape)
+                    .background(if (empty) Ds.Primary else Ds.GoldTint)
+                    .border(1.5.dp, Ds.Primary, buttonShape)
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = if (empty) tr("Add ${p.name}", "${p.name} जोड़ें") else tr("${p.name}, ${p.pcs(qty)} pieces. Change", "${p.name}, ${p.pcs(qty)} पीस। बदलें")
+                    }
+                    .padding(horizontal = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (empty) Icon(Icons.Rounded.Add, null, Modifier.size(20.dp), tint = Color.White)
+                Text(if (empty) tr("Add", "जोड़ें") else pieces(p.pcs(qty)), color = if (empty) Color.White else Ds.Primary, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(23.dp)
     Box(
         Modifier
             .heightIn(min = 46.dp)
             .clip(shape)
-            .background(if (selected) Ds.Primary else if (highlight) Ds.GoldTint else Color.White)
-            .then(if (selected || highlight) Modifier else Modifier.border(2.dp, Ds.LineStrong, shape))
+            .background(if (selected) Ds.Primary else Color.White)
+            .border(1.dp, if (selected) Ds.Primary else Ds.LineStrong, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = 22.dp),
         contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            label,
-            fontSize = 19.sp,
-            fontWeight = if (selected || highlight) FontWeight.Bold else FontWeight.SemiBold,
-            color = if (selected) Color.White else Ds.Ink,
-        )
-    }
+    ) { Text(label, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = if (selected) Color.White else Ds.Ink) }
 }

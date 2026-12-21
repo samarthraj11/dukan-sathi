@@ -1,5 +1,6 @@
 package com.dukaansaathi.data.local
 
+import com.dukaansaathi.core.model.Taste
 import androidx.compose.ui.graphics.Color
 import com.dukaansaathi.core.model.Art
 import com.dukaansaathi.core.model.Motif
@@ -33,6 +34,13 @@ private val arts = mapOf(
 )
 
 /** The pack drawing for a product code; products added later get a plain biscuit pack. */
+/** The server has no category yet, so it is read off the known product codes. */
+fun tasteFor(code: String): Taste? = when (code) {
+    "crackers" -> Taste.Salty
+    in arts -> Taste.Sweet
+    else -> null
+}
+
 fun artFor(code: String): Art = arts[code] ?: Art(c(0xE7C46A), Ds.Stamp, Motif.Round)
 
 private val distributorColors = listOf(Ds.Orange, Ds.Teal, Ds.Purple)

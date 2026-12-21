@@ -1,5 +1,6 @@
 package com.dukaansaathi.data.remote
 
+import com.dukaansaathi.data.local.tasteFor
 import com.dukaansaathi.core.model.OrderStepAt
 import com.dukaansaathi.core.model.OrderLine
 import com.dukaansaathi.core.model.OrderDetail
@@ -33,6 +34,7 @@ fun JSONObject.toProduct(distributorId: String) = Product(
     left = if (isNull("left")) null else getInt("left"),
     offer = textOrNull("offer"),
     art = artFor(getString("code")),
+    taste = tasteFor(getString("code")),
 )
 
 private fun statusOf(name: String) = when (name) {

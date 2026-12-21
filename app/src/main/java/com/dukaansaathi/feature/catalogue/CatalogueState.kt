@@ -2,7 +2,7 @@ package com.dukaansaathi.feature.catalogue
 
 import com.dukaansaathi.core.model.*
 
-enum class CatalogueFilter { All, Usual, Offers }
+enum class CatalogueFilter { All, Sweet, Salty }
 
 data class CatalogueState(
     val distributor: Distributor?,

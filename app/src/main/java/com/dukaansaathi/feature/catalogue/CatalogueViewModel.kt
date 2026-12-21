@@ -2,6 +2,7 @@ package com.dukaansaathi.feature.catalogue
 
 import androidx.lifecycle.ViewModel
 import com.dukaansaathi.core.model.Qty
+import com.dukaansaathi.core.model.Taste
 import com.dukaansaathi.domain.repository.ApiError
 import com.dukaansaathi.domain.repository.DukaanRepository
 import org.orbitmvi.orbit.syntax.Syntax
@@ -12,14 +13,13 @@ class CatalogueViewModel(private val repository: DukaanRepository) : ViewModel()
     override val container = orbitContainer<CatalogueState, Nothing>(buildState(CatalogueState(repository.selectedDistributor(), repository.distributors(), totals = repository.totals(), loading = repository.selectedDistributor() == null)))
 
     private fun buildState(base: CatalogueState): CatalogueState {
-        val usualIds = repository.lastOrder().keys
         val all = repository.products()
         val items = all
             .filter {
                 when (base.filter) {
                     CatalogueFilter.All -> true
-                    CatalogueFilter.Usual -> it.id in usualIds
-                    CatalogueFilter.Offers -> it.offer != null
+                    CatalogueFilter.Sweet -> it.taste == Taste.Sweet
+                    CatalogueFilter.Salty -> it.taste == Taste.Salty
                 }
             }
             .filter { it.name.contains(base.query.trim(), ignoreCase = true) }

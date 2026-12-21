@@ -23,6 +23,8 @@ data class FoundDistributor(val id: String, val name: String, val phoneEnding: S
 
 enum class Stock { In, Low, Out }
 
+enum class Taste { Sweet, Salty }
+
 enum class Motif { Round, Square, Butter, Drop, Sandwich, TwoTone, Cake }
 
 /** How a product's pack is drawn: wrapper colour,  band colour, the picture on it. */
@@ -37,6 +39,8 @@ data class Product(
     val left: Int? = null,
     val offer: String? = null,
     val art: Art,
+    /** Which of the catalogue's two shelves it sits on; null shows it only under All. */
+    val taste: Taste? = null,
 ) {
     fun bundles(qty: Qty): Int = qty.peti * BUNDLES_PER_PETI + qty.bundle
     fun pcs(qty: Qty): Int = bundles(qty) * PCS_PER_BUNDLE
