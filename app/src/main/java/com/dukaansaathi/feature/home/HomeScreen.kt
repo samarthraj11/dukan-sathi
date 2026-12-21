@@ -308,12 +308,12 @@ private fun OutlinedAction(text: String, onClick: () -> Unit, arrow: Boolean = f
     val label = androidx.compose.ui.graphics.lerp(Ds.Primary, Color.Black, 0.3f)
     val shape = RoundedCornerShape(10.dp)
     Row(
-        Modifier.heightIn(min = 48.dp).clip(shape).background(Color.White).border(1.5.dp, outline, shape).clickable(onClick = onClick).padding(horizontal = 14.dp),
+        Modifier.heightIn(min = 34.dp).clip(shape).background(Color.White).border(1.5.dp, outline, shape).clickable(onClick = onClick).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(text, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = label)
-        if (arrow) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(22.dp), tint = label)
+        Text(text, Modifier.trimLine(4.dp), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = label)
+        if (arrow) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(18.dp), tint = label)
     }
 }
 
@@ -332,13 +332,13 @@ private fun OrderRow(order: Order, distributorName: String, onOpen: () -> Unit) 
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { StatusPill(order.status) }
         }
         Row(Modifier.padding(top = 6.dp).fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (lines.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val count = if (lines.size == 1) tr("1 item", "1 सामान") else tr("${lines.size} items", "${lines.size} सामान")
                         Text(count, Modifier.padding(end = 4.dp).trimLine(4.dp), fontSize = 17.sp)
                         // One product has room for its number of packets; more show as pictures only.
-                        lines.take(3).forEach { ProductArt(it.art, Modifier.size(32.dp).clip(RoundedCornerShape(8.dp))) }
+                        lines.take(3).forEach { ProductArt(it.art, Modifier.size(28.dp).clip(RoundedCornerShape(8.dp))) }
                         if (lines.size == 1) Text("x${lines[0].pcs}", fontSize = 17.sp)
                         if (lines.size > 3) Text("+${lines.size - 3}", fontSize = 16.sp, color = Ds.Sub)
                     }
