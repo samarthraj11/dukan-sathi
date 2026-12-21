@@ -34,6 +34,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import android.content.ActivityNotFoundException
@@ -51,9 +53,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import com.dukaansaathi.core.i18n.AppLanguage
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -117,7 +116,7 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
             LazyColumn(
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 84.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(items, key = { it.id }) { p ->
                     ProductCard(p, state.quantities[p.id] ?: Qty()) { editing = p }
@@ -170,6 +169,13 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
             onAddDistributor()
         })
     }
+}
+
+/** Mukta leaves a lot of air above and below a line; this takes [by] off each side. */
+private fun Modifier.trimLine(by: Dp) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val cut = by.roundToPx()
+    layout(placeable.width, placeable.height - 2 * cut) { placeable.place(0, -cut) }
 }
 
 private val PageBg = Color(0xFFF7F6F2)
@@ -256,21 +262,14 @@ private fun ProductCard(p: Product, qty: Qty, onEdit: () -> Unit) {
             .background(Color.White)
             .border(1.dp, CardLine, shape)
             .clickable(enabled = p.stock != Stock.Out, onClick = onEdit)
-            .padding(14.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ProductArt(p.art, Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                buildAnnotatedString {
-                    append(p.name)
-                    withStyle(SpanStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Ds.Sub)) { append("  ${p.size.replace(' ', '\u00A0')}") }
-                },
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                lineHeight = 24.sp,
-            )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(p.name, Modifier.trimLine(5.dp), fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
+            Text(p.size, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Ds.Sub, modifier = Modifier.trimLine(5.dp))
             p.offer?.let {
                 Text(
                     tr("Scheme: $it", "स्कीम: $it"),
@@ -286,7 +285,7 @@ private fun ProductCard(p: Product, qty: Qty, onEdit: () -> Unit) {
                     Stock.Out -> Triple(Ds.LineStrong, Ds.Sub, tr("Out of stock", "स्टॉक में नहीं"))
                 }
                 Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
-                Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = ink, lineHeight = 21.sp)
+                Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = ink, modifier = Modifier.trimLine(3.dp))
             }
         }
         if (p.stock != Stock.Out) {
