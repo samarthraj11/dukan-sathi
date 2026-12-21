@@ -49,6 +49,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.drawBehind
@@ -60,6 +67,10 @@ import androidx.compose.ui.unit.Dp
 import com.dukaansaathi.core.i18n.dayText
 import com.dukaansaathi.core.i18n.AppLanguage
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.zIndex
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -88,6 +99,8 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
     Column(Modifier.fillMaxSize().background(Cream)) {
         // The whole page scrolls as one, so a pull from the top band reloads it.
         PullToRefresh(state.loading, vm::refresh, Modifier.weight(1f)) {
+        // Stays behind the clock and battery, so scrolled cards do not run into them.
+        Box(Modifier.zIndex(1f).fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Ds.Gold))
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         // Header band: who I am and who I order from. The order card hangs over its lower edge.
         Column(
@@ -98,24 +111,10 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                 .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = BAND_BELOW.dp),
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                // The app's mark on a white tile the same size and shape as the cart button.
-                Box(
-                    Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White)
-                        .semantics { contentDescription = state.shopName },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    androidx.compose.foundation.Image(
-                        androidx.compose.ui.res.painterResource(com.dukaansaathi.R.drawable.logo_mark),
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp), // 8dp of white all round inside the 40dp tile
-                    )
-                }
+                // Shop and distributor sit straight on the band, with a plain cart on the right.
+                DistributorChip(distributor, small = true, plain = true, onClick = { sheetOpen = true })
                 Spacer(Modifier.weight(1f))
-                DistributorChip(distributor, small = true, onClick = { sheetOpen = true })
-                CartButton(state.cartProducts, onOpenCart, small = true)
+                CartButton(state.cartProducts, onOpenCart, small = true, plain = true)
             }
             Row(Modifier.fillMaxWidth().padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(headline(active?.status, state.history.isEmpty()), Modifier.weight(1f), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
@@ -142,10 +141,10 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
         }
 
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 16.dp)) {
-            Text(tr("Your orders", "आपके ऑर्डर"), Modifier.padding(horizontal = 8.dp), fontFamily = Yatra, fontSize = 26.sp)
+            Text(tr("Your orders", "आपके ऑर्डर"), Modifier.padding(horizontal = 4.dp), fontSize = 28.sp, fontWeight = FontWeight.Bold)
             var filter by rememberSaveable { mutableStateOf(0) }
             val tabs = listOf(tr("All", "सभी"), tr("Pending", "इंतज़ार में"), tr("On the way", "रास्ते में"), tr("Delivered", "पहुँच गए"))
-            Row(Modifier.padding(top = 8.dp, bottom = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.padding(top = 10.dp, bottom = 14.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 tabs.forEachIndexed { i, label -> OrderTab(label, i == filter) { filter = i } }
             }
             val shown = state.history.filter {
@@ -160,7 +159,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                 Text(tr("No orders here.", "यहाँ कोई ऑर्डर नहीं।"), Modifier.padding(horizontal = 8.dp, vertical = 12.dp), fontSize = 20.sp, color = Ds.Sub)
             }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                shown.forEach { o -> OrderRow(o, state.arts[o.id].orEmpty()) { onOpenOrder(o.id) } }
+                shown.forEach { o -> OrderRow(o, state.lines[o.id].orEmpty(), distributor.name) { onOpenOrder(o.id) } }
             }
         }
         }
@@ -283,7 +282,7 @@ private fun ProgressLine(order: Order) {
 
 /** A white button with a mid-tone border, for the quiet actions on a card. */
 @Composable
-private fun OutlinedAction(text: String, onClick: () -> Unit, icon: Boolean = false) {
+private fun OutlinedAction(text: String, onClick: () -> Unit, icon: Boolean = false, arrow: Boolean = false) {
     val outline = androidx.compose.ui.graphics.lerp(Color.White, Ds.Primary, 0.6f)
     val label = androidx.compose.ui.graphics.lerp(Ds.Primary, Color.Black, 0.3f)
     val shape = RoundedCornerShape(10.dp)
@@ -294,46 +293,88 @@ private fun OutlinedAction(text: String, onClick: () -> Unit, icon: Boolean = fa
     ) {
         if (icon) Icon(Icons.Rounded.Phone, null, Modifier.size(20.dp), tint = label)
         Text(text, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = label)
+        if (arrow) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(22.dp), tint = label)
     }
 }
 
 @Composable
 private fun OrderTab(label: String, selected: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(24.dp)
     Box(
         Modifier
             .heightIn(min = 48.dp)
+            .clip(shape)
+            .background(if (selected) Ds.Primary else Color.White)
+            .border(1.dp, if (selected) Ds.Primary else Track, shape)
             .clickable(onClick = onClick)
-            .drawBehind {
-                if (selected) drawRect(Ds.Primary, Offset(0f, size.height - 3.dp.toPx()), Size(size.width, 3.dp.toPx()))
-            }
-            .padding(start = 8.dp, end = 8.dp, bottom = 5.dp),
-        contentAlignment = Alignment.BottomCenter,
+            .padding(horizontal = 13.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontSize = 18.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, color = if (selected) Ds.Ink else Ds.Sub, maxLines = 1)
+        Text(label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = if (selected) Color.White else Ds.Ink, maxLines = 1)
     }
 }
 
-/** One past order: number, date, size, status, the packs in it, and a way in to the details. */
+/** One order: number, date, size, where it stands, what is in it, who it is from, and a way in. */
 @Composable
-private fun OrderRow(order: Order, arts: List<Art>, onOpen: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
-    Column(Modifier.fillMaxWidth().clip(shape).background(Color.White).border(1.dp, CardLine, shape).clickable(onClick = onOpen).padding(14.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(order.number, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp)
-                Text(order.whenText, fontSize = 17.sp, color = Ds.Sub)
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(pieces(order.pcs), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                StatusTag(order.status)
-            }
+private fun OrderRow(order: Order, lines: List<OrderLine>, distributorName: String, onOpen: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(Color.White).border(1.dp, CardLine, shape).clickable(onClick = onOpen).padding(16.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(order.number, Modifier.weight(1f), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Ds.Primary)
+            Text(pieces(order.pcs), fontSize = 24.sp, fontWeight = FontWeight.Bold)
         }
-        Row(Modifier.padding(top = 12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            arts.take(3).forEach { ProductArt(it, Modifier.size(40.dp).clip(RoundedCornerShape(8.dp))) }
-            if (arts.size > 3) Text("+${arts.size - 3}", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Ds.Sub)
-            Spacer(Modifier.weight(1f))
-            OutlinedAction(tr("View details", "ब्योरा देखें"), onOpen)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(order.date, fontSize = 17.sp, color = Ds.Sub, maxLines = 1)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { StatusPill(order.status) }
         }
+        Row(Modifier.padding(top = 10.dp).fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (lines.isNotEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val count = if (lines.size == 1) tr("1 item", "1 सामान") else tr("${lines.size} items", "${lines.size} सामान")
+                        Text(count, Modifier.padding(end = 4.dp), fontSize = 17.sp)
+                        // One product has room for its number of packets; more show as pictures only.
+                        lines.take(3).forEach { ProductArt(it.art, Modifier.size(32.dp).clip(RoundedCornerShape(8.dp))) }
+                        if (lines.size == 1) Text("x${lines[0].pcs}", fontSize = 17.sp)
+                        if (lines.size > 3) Text("+${lines.size - 3}", fontSize = 16.sp, color = Ds.Sub)
+                    }
+                }
+                Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(color = Ds.Sub)) { append(tr("Distributor: ", "वितरक: ")) }
+                        append(distributorName)
+                    },
+                    fontSize = 16.sp, lineHeight = 21.sp,
+                )
+            }
+            OutlinedAction(tr("View order", "ऑर्डर देखें"), onOpen, arrow = true)
+        }
+    }
+}
+
+/** The status and what it means for the shop, in one tinted line. */
+@Composable
+private fun StatusPill(status: OrderStatus) {
+    val note = when (status) {
+        OrderStatus.Placed -> tr("Waiting to confirm", "पक्का होना बाकी")
+        OrderStatus.Confirmed -> tr("Will be packed", "पैक होगा")
+        OrderStatus.Packed -> tr("Ready to leave", "निकलने को तैयार")
+        OrderStatus.OnTheWay -> tr("Coming to you", "आ रहा है")
+        else -> ""
+    }
+    val (fill, ink, icon) = when (status) {
+        OrderStatus.Placed -> Triple(Ds.GoldTint, lerp(Ds.Amber, Color.Black, 0.3f), Icons.Outlined.Schedule)
+        OrderStatus.Confirmed, OrderStatus.Packed, OrderStatus.OnTheWay -> Triple(Ds.GreenTint, Ds.GreenText, Icons.Outlined.Schedule)
+        OrderStatus.Delivered -> Triple(Ds.Soft, Ds.Sub, Icons.Rounded.Check)
+        OrderStatus.Rejected, OrderStatus.Cancelled -> Triple(Ds.Soft, Ds.Stamp, Icons.Rounded.Close)
+    }
+    Row(
+        Modifier.clip(RoundedCornerShape(8.dp)).background(fill).padding(horizontal = 8.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Icon(icon, null, Modifier.size(16.dp), tint = ink)
+        Text(if (note.isEmpty()) status.label else "${status.label} • $note", color = ink, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold)
     }
 }
 

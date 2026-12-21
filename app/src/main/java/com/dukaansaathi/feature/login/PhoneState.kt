@@ -17,4 +17,7 @@ data class PhoneState(
     val error: String = "",
 ) {
     val ready: Boolean get() = phone.length == 10 && !busy
+
+    /** A new shop cannot go on without its name and address. */
+    val canContinue: Boolean get() = ready && (!isNew || (name.isNotBlank() && address.isNotBlank()))
 }

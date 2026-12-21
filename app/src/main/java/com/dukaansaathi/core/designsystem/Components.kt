@@ -294,12 +294,12 @@ fun Stepper(qty: Int, name: String, unit: String, onChange: (Int) -> Unit) {
 
 /** Cart icon for the top of a screen; the badge shows how many products are in the cart. */
 @Composable
-fun CartButton(products: Int, onClick: () -> Unit, modifier: Modifier = Modifier, small: Boolean = false) {
+fun CartButton(products: Int, onClick: () -> Unit, modifier: Modifier = Modifier, small: Boolean = false, plain: Boolean = false) {
     Box(
         modifier
             .size(if (small) 40.dp else 52.dp)
             .clip(RoundedCornerShape(if (small) 12.dp else 14.dp))
-            .background(Color.White)
+            .background(if (plain) Color.Transparent else Color.White)
             .clickable(onClick = onClick)
             .semantics { contentDescription = if (products == 0) tr("Cart, empty", "कार्ट, खाली") else tr("Cart, $products products", "कार्ट, $products सामान") },
         contentAlignment = Alignment.Center,
@@ -321,22 +321,22 @@ fun CartButton(products: Int, onClick: () -> Unit, modifier: Modifier = Modifier
 
 /** Shows who the shop is ordering from. Tapping opens the distributor sheet. */
 @Composable
-fun DistributorChip(distributor: Distributor, onClick: () -> Unit, compact: Boolean = false, small: Boolean = false, modifier: Modifier = Modifier) {
+fun DistributorChip(distributor: Distributor, onClick: () -> Unit, compact: Boolean = false, small: Boolean = false, plain: Boolean = false, modifier: Modifier = Modifier) {
     Row(
         modifier
             .clip(RoundedCornerShape(14.dp))
-            .background(Color.White)
+            .background(if (plain) Color.Transparent else Color.White)
             .clickable(onClick = onClick)
             .heightIn(min = if (small) 40.dp else if (compact) 48.dp else 52.dp)
-            .padding(start = if (small) 5.dp else if (compact) 6.dp else 8.dp, end = if (small) 8.dp else 12.dp, top = 4.dp, bottom = 4.dp)
+            .padding(start = if (plain) 0.dp else if (small) 5.dp else if (compact) 6.dp else 8.dp, end = if (small) 8.dp else 12.dp, top = 4.dp, bottom = 4.dp)
             .semantics(mergeDescendants = true) {
                 contentDescription = tr("Ordering from ${distributor.name}. Change distributor", "${distributor.name} से ऑर्डर। वितरक बदलें")
             },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (small) 6.dp else if (compact) 8.dp else 10.dp),
     ) {
-        Avatar(distributor.initial, distributor.color, if (small) 28.dp else if (compact) 34.dp else 38.dp)
-        Text(distributor.name, fontSize = if (small) 17.sp else if (compact) 20.sp else 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Avatar(distributor.initial, distributor.color, if (plain) 34.dp else if (small) 28.dp else if (compact) 34.dp else 38.dp)
+        Text(distributor.name, fontSize = if (plain) 19.sp else if (small) 17.sp else if (compact) 20.sp else 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Icon(Icons.Rounded.KeyboardArrowDown, null, Modifier.size(if (small) 18.dp else if (compact) 20.dp else 22.dp))
     }
 }

@@ -144,12 +144,12 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String, String
                 val focus = LocalFocusManager.current
                 SignupField(
                     state.name, vm::setName,
-                    tr("Your shop name (optional)", "आपकी दुकान का नाम (वैकल्पिक)"), tr("Shop name", "दुकान का नाम"),
+                    tr("Your shop name", "आपकी दुकान का नाम"), tr("Shop name", "दुकान का नाम"),
                     limit = 80, ime = ImeAction.Next, autoFocus = true, textSize = 26.sp,
                 ) { focus.moveFocus(FocusDirection.Down) }
                 SignupField(
                     state.address, vm::setAddress,
-                    tr("Shop address (optional)", "दुकान का पता (वैकल्पिक)"), tr("Area, city", "इलाका, शहर"),
+                    tr("Shop address", "दुकान का पता"), tr("Area, city", "इलाका, शहर"),
                     limit = 200, ime = ImeAction.Done, autoFocus = false, textSize = 22.sp,
                 ) { vm.continueToPin() }
             }
@@ -165,7 +165,7 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String, String
                 PrimaryButton(tr("Yes, create new shop", "हाँ, नई दुकान बनाएँ"), vm::confirmNew, height = 68.dp, fontSize = 25.sp)
                 PrimaryButton(tr("No, change number", "नहीं, नंबर बदलें"), vm::changeNumber, Modifier.padding(top = 12.dp), height = 68.dp, fontSize = 25.sp, color = Ds.Sub)
             } else if (state.rememberedPhone.isEmpty()) {
-                PrimaryButton(tr("Continue", "आगे बढ़ें"), vm::continueToPin, enabled = ready, height = 68.dp, fontSize = 25.sp, loading = state.busy)
+                PrimaryButton(tr("Continue", "आगे बढ़ें"), vm::continueToPin, enabled = state.canContinue, height = 68.dp, fontSize = 25.sp, loading = state.busy)
             }
             // Left out while typing to give the number field more room.
             if (!keyboardOpen) {
@@ -175,7 +175,7 @@ fun PhoneScreen(vm: PhoneViewModel, onContinue: (String, Boolean, String, String
     }
 }
 
-/** A labelled box for the optional details of a new shop. [autoFocus] gives it the cursor when it appears. */
+/** A labelled box for the required details of a new shop. [autoFocus] gives it the cursor when it appears. */
 @Composable
 private fun SignupField(
     value: String,

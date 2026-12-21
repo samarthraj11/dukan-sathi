@@ -35,9 +35,9 @@ class PhoneViewModel(private val repository: DukaanRepository) : ViewModel(), Or
 
     fun setAddress(address: String) = intent { reduce { state.copy(address = address) } }
 
-    /** A number with a PIN goes straight on. A new one is first offered the optional name and address. */
+    /** A number with a PIN goes straight on. A new one must first give the name and address. */
     fun continueToPin() = intent {
-        if (!state.ready || state.confirming) return@intent
+        if (!state.canContinue || state.confirming) return@intent
         if (state.isNew) {
             postSideEffect(PhoneSideEffect.OpenPin(state.phone, returning = false, name = state.name.trim(), address = state.address.trim()))
         } else {
