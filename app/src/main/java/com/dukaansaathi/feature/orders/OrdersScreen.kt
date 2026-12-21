@@ -61,8 +61,6 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
@@ -77,7 +75,7 @@ import com.dukaansaathi.core.i18n.timeText
 
 /** Orders from every distributor: this month's total on top, then each order as a card. */
 @Composable
-fun OrdersScreen(vm: OrdersViewModel, onOpenOrder: (String) -> Unit) {
+fun OrdersScreen(vm: OrdersViewModel, onOpenOrder: (String) -> Unit, onAddDistributor: () -> Unit) {
     val state by vm.collectAsState()
     ErrorSheet(state.error, vm::refresh)
     LaunchedEffect(Unit) { vm.refresh() }
@@ -88,7 +86,7 @@ fun OrdersScreen(vm: OrdersViewModel, onOpenOrder: (String) -> Unit) {
         PullToRefresh(state.refreshing, vm::refresh, Modifier.weight(1f)) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                 item { Header(state, vm) }
-                item { Filters(state, vm) }
+                item { Filters(state, vm, onAddDistributor) }
                 val shown = state.shown
                 if (shown.isEmpty()) {
                     item { Text(tr("No orders here.", "यहाँ कोई ऑर्डर नहीं।"), Modifier.padding(horizontal = 24.dp, vertical = 16.dp), fontSize = 20.sp, color = Ds.Sub) }
@@ -201,13 +199,13 @@ private fun MonthCard(state: OrdersState) {
 
 /** All, one distributor picked from a list, and the status chips. They narrow the list together. */
 @Composable
-private fun Filters(state: OrdersState, vm: OrdersViewModel) {
+private fun Filters(state: OrdersState, vm: OrdersViewModel, onAddDistributor: () -> Unit) {
     Row(
         Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Chip(tr("All", "सभी"), state.filter == ALL_DISTRIBUTORS && state.status == StatusFilter.Any, vm::showAll)
-        DistributorPicker(state, vm::setFilter)
+        DistributorPicker(state, vm::setFilter, onAddDistributor)
         Chip(tr("Pending", "इंतज़ार में"), state.status == StatusFilter.Pending) { vm.toggleStatus(StatusFilter.Pending) }
         Chip(tr("On the way", "रास्ते में"), state.status == StatusFilter.OnTheWay) { vm.toggleStatus(StatusFilter.OnTheWay) }
         Chip(tr("Delivered", "पहुँच गए"), state.status == StatusFilter.Delivered) { vm.toggleStatus(StatusFilter.Delivered) }
@@ -230,7 +228,7 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DistributorPicker(state: OrdersState, onPick: (String) -> Unit) {
+private fun DistributorPicker(state: OrdersState, onPick: (String) -> Unit, onAdd: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val picked = state.active.firstOrNull { it.id == state.filter }
     val shown = picked ?: state.active.singleOrNull()
@@ -251,16 +249,16 @@ private fun DistributorPicker(state: OrdersState, onPick: (String) -> Unit) {
             Text(shown?.name ?: tr("Distributor", "वितरक"), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             Icon(Icons.Rounded.KeyboardArrowDown, null, Modifier.size(22.dp))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = Color.White) {
-            DropdownMenuItem(text = { Text(tr("All distributors", "सभी वितरक"), fontSize = 19.sp) }, onClick = { open = false; onPick(ALL_DISTRIBUTORS) })
-            state.active.forEach { d ->
-                DropdownMenuItem(
-                    text = { Text(d.name, fontSize = 19.sp) },
-                    leadingIcon = { Avatar(d.initial, d.color, 30.dp) },
-                    onClick = { open = false; onPick(d.id) },
-                )
-            }
-        }
+    }
+    if (open) {
+        DistributorSheet(
+            state.distributors, state.filter,
+            onSelect = onPick,
+            onDismiss = { open = false },
+            onAdd = { open = false; onAdd() },
+            title = tr("Show orders from", "किसके ऑर्डर देखें"),
+            onAll = { onPick(ALL_DISTRIBUTORS) },
+        )
     }
 }
 

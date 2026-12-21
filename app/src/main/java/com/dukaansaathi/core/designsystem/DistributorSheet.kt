@@ -44,7 +44,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Bottom sheet: pick which distributor the shop orders from. */
+/**
+ * Bottom sheet to pick a distributor. With [onAll] it also offers every distributor at once,
+ * which is chosen when [selectedId] matches none of them.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DistributorSheet(
@@ -53,6 +56,8 @@ fun DistributorSheet(
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit,
     onAdd: () -> Unit,
+    title: String = tr("Order from", "इनसे ऑर्डर करें"),
+    onAll: (() -> Unit)? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -66,7 +71,35 @@ fun DistributorSheet(
                 .padding(start = 24.dp, end = 24.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(tr("Order from", "इनसे ऑर्डर करें"), fontFamily = Yatra, fontSize = 30.sp, modifier = Modifier.padding(bottom = 2.dp))
+            Text(title, fontFamily = Yatra, fontSize = 30.sp, modifier = Modifier.padding(bottom = 2.dp))
+
+            if (onAll != null) {
+                val selected = distributors.none { it.id == selectedId }
+                val shape = RoundedCornerShape(14.dp)
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .background(if (selected) Ds.GoldTint else Color.White)
+                        .border(if (selected) 2.5.dp else 2.dp, if (selected) Ds.Primary else Ds.Line, shape)
+                        .clickable {
+                            onAll()
+                            onDismiss()
+                        }
+                        .semantics { this.selected = selected }
+                        .padding(horizontal = 14.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(tr("All distributors", "सभी वितरक"), Modifier.weight(1f), fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    if (selected) {
+                        Box(Modifier.size(30.dp).clip(CircleShape).background(Ds.Primary), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Check, null, Modifier.size(18.dp), tint = Color.White)
+                        }
+                    } else {
+                        Box(Modifier.size(30.dp).border(3.dp, Ds.LineStrong, CircleShape))
+                    }
+                }
+            }
 
             distributors.forEach { d ->
                 val selected = d.id == selectedId

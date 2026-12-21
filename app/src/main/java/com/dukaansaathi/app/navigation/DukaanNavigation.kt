@@ -157,7 +157,7 @@ fun DukaanApp() {
                 }
                 entry<OrdersRoute> {
                     val vm = viewModel { OrdersViewModel(repository) }
-                    OrdersScreen(vm, onOpenOrder = { open(OrderDetailRoute(it)) })
+                    OrdersScreen(vm, onOpenOrder = { open(OrderDetailRoute(it)) }, onAddDistributor = { open(AddDistributorRoute) })
                 }
                 entry<AccountRoute> {
                     val vm = viewModel { AccountViewModel(repository) }
