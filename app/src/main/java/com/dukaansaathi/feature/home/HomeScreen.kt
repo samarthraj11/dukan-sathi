@@ -111,10 +111,10 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                 .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = BAND_BELOW.dp),
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                // Shop and distributor sit straight on the band, with a plain cart on the right.
-                DistributorChip(distributor, small = true, plain = true, onClick = { sheetOpen = true })
+                // Both are white raised tiles on the band, so they read as buttons.
+                DistributorChip(distributor, small = true, raised = true, onClick = { sheetOpen = true })
                 Spacer(Modifier.weight(1f))
-                CartButton(state.cartProducts, onOpenCart, small = true, plain = true)
+                CartButton(state.cartProducts, onOpenCart, small = true, raised = true)
             }
             Row(Modifier.fillMaxWidth().padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(headline(active?.status, state.history.isEmpty()), Modifier.weight(1f), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
