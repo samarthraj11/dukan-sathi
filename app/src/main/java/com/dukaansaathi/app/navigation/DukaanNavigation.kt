@@ -161,7 +161,7 @@ fun DukaanApp() {
                 }
                 entry<AccountRoute> {
                     val vm = viewModel { AccountViewModel(repository) }
-                    AccountScreen(vm, onLogout = { reset(LoginRoute) })
+                    AccountScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onLogout = { reset(LoginRoute) })
                 }
                 entry<CartRoute> {
                     val vm = viewModel { CartViewModel(repository) }
