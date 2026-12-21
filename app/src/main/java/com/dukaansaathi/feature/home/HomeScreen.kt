@@ -141,7 +141,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 16.dp)) {
             Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("Your orders", "आपके ऑर्डर"), Modifier.weight(1f).padding(horizontal = 4.dp), fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                if (state.history.isNotEmpty()) OutlinedAction(tr("View all", "सभी देखें"), onViewOrders, arrow = true)
+                if (state.history.isNotEmpty()) TextAction(tr("View all", "सभी देखें"), onViewOrders)
             }
             // Only the latest few here; the Orders screen has the rest.
             val shown = state.history.take(3)
@@ -267,6 +267,20 @@ private fun ProgressLine(order: Order) {
                 if (note.isNotEmpty()) Text(note, fontSize = 12.sp, lineHeight = 15.sp, color = Ds.Sub, textAlign = TextAlign.Center)
             }
         }
+    }
+}
+
+/** Just the words and an arrow, with a full-size touch area. */
+@Composable
+private fun TextAction(text: String, onClick: () -> Unit) {
+    val label = lerp(Ds.Primary, Color.Black, 0.3f)
+    Row(
+        Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(start = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(text, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = label)
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(22.dp), tint = label)
     }
 }
 
