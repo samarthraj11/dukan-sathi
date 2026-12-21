@@ -46,8 +46,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.outlined.Schedule
@@ -81,7 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -> Unit, onOpenOrder: (String) -> Unit, onOrder: () -> Unit) {
+fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -> Unit, onOpenOrder: (String) -> Unit, onOrder: () -> Unit, onViewOrders: () -> Unit) {
     val state by vm.collectAsState()
     LaunchedEffect(Unit) { vm.refresh() }
     var sheetOpen by remember { mutableStateOf(false) }
@@ -141,20 +139,12 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
         }
 
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 16.dp)) {
-            Text(tr("Your orders", "आपके ऑर्डर"), Modifier.padding(horizontal = 4.dp), fontSize = 28.sp, fontWeight = FontWeight.Bold)
-            var filter by rememberSaveable { mutableStateOf(0) }
-            val tabs = listOf(tr("All", "सभी"), tr("Pending", "इंतज़ार में"), tr("On the way", "रास्ते में"), tr("Delivered", "पहुँच गए"))
-            Row(Modifier.padding(top = 10.dp, bottom = 14.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                tabs.forEachIndexed { i, label -> OrderTab(label, i == filter) { filter = i } }
+            Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(tr("Your orders", "आपके ऑर्डर"), Modifier.weight(1f).padding(horizontal = 4.dp), fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                if (state.history.isNotEmpty()) OutlinedAction(tr("View all", "सभी देखें"), onViewOrders, arrow = true)
             }
-            val shown = state.history.filter {
-                when (filter) {
-                    1 -> it.status in listOf(OrderStatus.Placed, OrderStatus.Confirmed, OrderStatus.Packed)
-                    2 -> it.status == OrderStatus.OnTheWay
-                    3 -> it.status == OrderStatus.Delivered
-                    else -> true
-                }
-            }
+            // Only the latest few here; the Orders screen has the rest.
+            val shown = state.history.take(3)
             if (shown.isEmpty()) {
                 Text(tr("No orders here.", "यहाँ कोई ऑर्डर नहीं।"), Modifier.padding(horizontal = 8.dp, vertical = 12.dp), fontSize = 20.sp, color = Ds.Sub)
             }
@@ -294,23 +284,6 @@ private fun OutlinedAction(text: String, onClick: () -> Unit, icon: Boolean = fa
         if (icon) Icon(Icons.Rounded.Phone, null, Modifier.size(20.dp), tint = label)
         Text(text, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = label)
         if (arrow) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(22.dp), tint = label)
-    }
-}
-
-@Composable
-private fun OrderTab(label: String, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
-    Box(
-        Modifier
-            .heightIn(min = 48.dp)
-            .clip(shape)
-            .background(if (selected) Ds.Primary else Color.White)
-            .border(1.dp, if (selected) Ds.Primary else Track, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 13.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = if (selected) Color.White else Ds.Ink, maxLines = 1)
     }
 }
 

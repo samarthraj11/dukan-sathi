@@ -149,7 +149,7 @@ fun DukaanApp() {
             }
             entry<HomeRoute> {
                     val vm = viewModel { HomeViewModel(repository) }
-                    HomeScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onOpenCart = { open(CartRoute) }, onOpenOrder = { open(OrderDetailRoute(it)) }, onOrder = { openTab(Tab.Catalogue) })
+                    HomeScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onOpenCart = { open(CartRoute) }, onOpenOrder = { open(OrderDetailRoute(it)) }, onOrder = { openTab(Tab.Catalogue) }, onViewOrders = { openTab(Tab.Orders) })
                 }
                 entry<CatalogueRoute> {
                     val vm = viewModel { CatalogueViewModel(repository) }
