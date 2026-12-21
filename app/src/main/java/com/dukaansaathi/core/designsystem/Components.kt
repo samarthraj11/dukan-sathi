@@ -1,5 +1,12 @@
 package com.dukaansaathi.core.designsystem
 
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.ui.layout.layout
 import com.dukaansaathi.core.i18n.tr
 import kotlinx.coroutines.delay
@@ -56,10 +63,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -345,11 +349,12 @@ fun DistributorChip(distributor: Distributor, onClick: () -> Unit, compact: Bool
     }
 }
 
-enum class Tab(val route: String, private val english: String, private val hindi: String, val icon: ImageVector) {
-    Home("home", "Home", "होम", Icons.Outlined.Home),
-    Catalogue("catalogue", "Catalogue", "सामान", Icons.Outlined.GridView),
-    Orders("orders", "Orders", "ऑर्डर", Icons.Outlined.ReceiptLong),
-    Account("account", "Account", "खाता", Icons.Outlined.Person);
+/** [icon] is the outline; [selectedIcon] the filled one shown on the current tab. */
+enum class Tab(val route: String, private val english: String, private val hindi: String, val icon: ImageVector, val selectedIcon: ImageVector) {
+    Home("home", "Home", "होम", Icons.Outlined.Home, Icons.Filled.Home),
+    Catalogue("catalogue", "Catalogue", "सामान", Icons.AutoMirrored.Outlined.MenuBook, Icons.AutoMirrored.Filled.MenuBook),
+    Orders("orders", "Orders", "ऑर्डर", Icons.Outlined.ContentPaste, Icons.Filled.ContentPaste),
+    Account("account", "Account", "खाता", Icons.Outlined.PersonOutline, Icons.Filled.Person);
 
     val label: String get() = tr(english, hindi)
 }
@@ -371,7 +376,7 @@ fun BottomNav(current: Tab, onSelect: (Tab) -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Icon(tab.icon, null, Modifier.size(30.dp), tint = tint)
+                    Icon(if (selected) tab.selectedIcon else tab.icon, null, Modifier.size(30.dp), tint = tint)
                     Text(
                         tab.label,
                         color = tint,
