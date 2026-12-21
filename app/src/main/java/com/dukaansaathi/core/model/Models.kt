@@ -69,6 +69,8 @@ data class Order(
     val pcs: Int,
     val status: OrderStatus,
     val placedAt: Long,
+    /** What is in it, when the order came from the list of orders. */
+    val lines: List<OrderLine> = emptyList(),
 ) {
     val date: String get() = dayText(placedAt)
 

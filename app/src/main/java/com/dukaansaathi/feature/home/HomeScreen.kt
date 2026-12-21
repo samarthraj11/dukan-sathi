@@ -149,7 +149,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                 Text(tr("No orders here.", "यहाँ कोई ऑर्डर नहीं।"), Modifier.padding(horizontal = 8.dp, vertical = 12.dp), fontSize = 20.sp, color = Ds.Sub)
             }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                shown.forEach { o -> OrderRow(o, state.lines[o.id].orEmpty(), distributor.name) { onOpenOrder(o.id) } }
+                shown.forEach { o -> OrderRow(o, distributor.name) { onOpenOrder(o.id) } }
             }
         }
         }
@@ -319,7 +319,8 @@ private fun OutlinedAction(text: String, onClick: () -> Unit, arrow: Boolean = f
 
 /** One order: number, date, size, where it stands, what is in it, who it is from, and a way in. */
 @Composable
-private fun OrderRow(order: Order, lines: List<OrderLine>, distributorName: String, onOpen: () -> Unit) {
+private fun OrderRow(order: Order, distributorName: String, onOpen: () -> Unit) {
+    val lines = order.lines
     val shape = RoundedCornerShape(16.dp)
     Column(Modifier.fillMaxWidth().clip(shape).background(Color.White).border(1.dp, CardLine, shape).clickable(onClick = onOpen).padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

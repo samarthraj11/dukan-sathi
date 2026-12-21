@@ -238,7 +238,7 @@ class ApiDukaanRepository(private val api: ApiClient, private val session: Sessi
                 JSONArray(lines.map { JSONObject().put("productId", it.product.id.toLong()).put("peti", it.qty.peti).put("bundle", it.qty.bundle) }),
             )
         val reply = signedIn { JSONObject(api.post("/api/orders", body)) }
-        val order = reply.getJSONObject("order").toOrder()
+        val order = reply.toOrderDetail().let { it.order.copy(lines = it.lines) }
         orders = listOf(order) + orders.filter { it.id != order.id }
         lastItems = reply.toItems()
         clearCart()

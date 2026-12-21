@@ -56,16 +56,18 @@ fun JSONObject.toOrder(): Order {
         pcs = getInt("pcs"),
         status = statusOf(getString("status")),
         placedAt = placedAt,
+        lines = optJSONArray("items")?.map { it.toOrderLine() }.orEmpty(),
     )
 }
+
+private fun JSONObject.toOrderLine() = OrderLine(
+    getString("name"), getString("size"), Qty(getInt("peti"), getInt("bundle")), getInt("pcs"), artFor(textOrNull("code").orEmpty()),
+)
 
 /** An order with what was in it and when each step happened (the reply of GET /api/orders/{id}). */
 fun JSONObject.toOrderDetail() = OrderDetail(
     order = getJSONObject("order").toOrder(),
-    lines = getJSONArray("items").map {
-        val qty = Qty(it.getInt("peti"), it.getInt("bundle"))
-        OrderLine(it.getString("name"), it.getString("size"), qty, it.getInt("pcs"), artFor(it.textOrNull("code").orEmpty()))
-    },
+    lines = getJSONArray("items").map { it.toOrderLine() },
     history = getJSONArray("history").map { OrderStepAt(statusOf(it.getString("status")), parseInstant(it.getString("at"))) },
 )
 
