@@ -93,6 +93,8 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
         return
     }
     val active = state.activeOrder
+    // The order card is tall and hangs well over the band; the short "no order" card only a little.
+    val cardOver = if (active != null) CARD_OVER_BAND else SHORT_CARD_OVER
 
     Column(Modifier.fillMaxSize().background(Cream)) {
         // The whole page scrolls as one, so a pull from the top band reloads it.
@@ -106,7 +108,7 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
                 .fillMaxWidth()
                 .background(Ds.Gold)
                 .statusBarsPadding()
-                .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = BAND_BELOW.dp),
+                .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = (cardOver + CARD_GAP).dp),
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 // Both are white raised tiles on the band, so they read as buttons.
@@ -126,10 +128,10 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
             context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:+91$number")))
         }
         if (active != null) {
-            ActiveOrderCard(active, distributor.phone.isNotEmpty(), callDistributor, { onOpenOrder(active.id) }, Modifier.pullUp(CARD_OVER_BAND.dp).padding(horizontal = 16.dp))
+            ActiveOrderCard(active, distributor.phone.isNotEmpty(), callDistributor, { onOpenOrder(active.id) }, Modifier.pullUp(cardOver.dp).padding(horizontal = 16.dp))
         } else {
             Column(
-                Modifier.pullUp(CARD_OVER_BAND.dp).padding(horizontal = 16.dp).fillMaxWidth().clip(CardShape).background(Color.White).border(1.dp, CardLine, CardShape).padding(18.dp),
+                Modifier.pullUp(cardOver.dp).padding(horizontal = 16.dp).fillMaxWidth().clip(CardShape).background(Color.White).border(1.dp, CardLine, CardShape).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(distributor.name, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
@@ -180,14 +182,16 @@ private val Track = Color(0xFFC9C9C9)
 private val Pending = Color(0xFFA8A8A8)
 private val CardShape = RoundedCornerShape(18.dp)
 
-/** Yellow below the header row, and how much of it the order card covers. */
-private const val BAND_BELOW = 196
+/** How much of the yellow band the card covers, and the yellow left between the headline and the card. */
 private const val CARD_OVER_BAND = 180
+private const val SHORT_CARD_OVER = 48
+private const val CARD_GAP = 16
 
 /** Moves a child up over what is above it, and lets the next one start right under it. */
 private fun Modifier.pullUp(amount: Dp) = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
-    val up = amount.roundToPx()
+    // Never more than the card's own height: a negative height crashes the screen.
+    val up = amount.roundToPx().coerceAtMost(placeable.height)
     layout(placeable.width, placeable.height - up) { placeable.place(0, -up) }
 }
 
