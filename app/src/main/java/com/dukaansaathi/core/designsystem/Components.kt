@@ -267,29 +267,28 @@ fun OutlineButton(
     }
 }
 
-/** Count stepper (peti or bundle). Big targets, no typing. */
+/** Count stepper (peti or bundle): separate remove and add buttons. Big targets, no typing. */
 @Composable
 fun Stepper(qty: Int, name: String, unit: String, onChange: (Int) -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
-    Row(
-        Modifier
-            .border(2.dp, Ds.Ink, shape)
-            .clip(shape),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val shape = RoundedCornerShape(12.dp)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(
             Modifier
-                .size(42.dp, 48.dp)
+                .size(48.dp)
+                .clip(shape)
+                .background(Color.White)
+                .border(2.dp, Ds.Ink, shape)
                 .semantics { contentDescription = tr("Remove one $unit of $name", "$name का एक $unit घटाएँ") }
                 .clickable { onChange(qty - 1) },
             contentAlignment = Alignment.Center,
         ) { Text("−", fontSize = 28.sp, fontWeight = FontWeight.SemiBold) }
-        Box(Modifier.widthIn(min = 30.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.widthIn(min = 36.dp), contentAlignment = Alignment.Center) {
             Text("$qty", fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
         Box(
             Modifier
-                .size(42.dp, 48.dp)
+                .size(48.dp)
+                .clip(shape)
                 .background(Ds.Primary)
                 .semantics { contentDescription = tr("Add one $unit of $name", "$name का एक $unit बढ़ाएँ") }
                 .clickable { onChange(qty + 1) },
