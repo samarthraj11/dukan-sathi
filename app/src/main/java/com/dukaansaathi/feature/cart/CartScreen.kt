@@ -73,7 +73,7 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
             Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Back to catalogue", "सामान की सूची पर वापस"), Modifier.size(26.dp))
             }
-            Text(tr("Cart", "कार्ट"), Modifier.weight(1f), fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text(tr("Cart", "कार्ट"), Modifier.weight(1f), fontSize = 30.sp, fontWeight = FontWeight.Bold)
             if (distributor != null) {
                 val shape = RoundedCornerShape(22.dp)
                 Row(
@@ -88,7 +88,7 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Avatar(distributor.initial, distributor.color, 28.dp)
-                    Text(distributor.name.substringBefore(' '), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(distributor.name.substringBefore(' '), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Icon(Icons.Rounded.KeyboardArrowDown, tr("Change distributor", "वितरक बदलें"), Modifier.size(20.dp))
                 }
             }
@@ -107,7 +107,7 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 Icon(Icons.Outlined.Delete, null, Modifier.size(19.dp), tint = Ds.Stamp)
-                Text(tr("Clear cart", "कार्ट खाली करें"), color = Ds.Stamp, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(tr("Clear cart", "कार्ट खाली करें"), color = Ds.Stamp, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
         HorizontalDivider(color = Ds.Line)
@@ -174,15 +174,15 @@ private fun CartLineCard(line: Line, onQty: (Qty) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ProductArt(product.art, Modifier.size(48.dp))
             Column(Modifier.weight(1f)) {
-                Text("${product.name} ${product.size}", fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp)
-                Text(tr("1 bundle = $PCS_PER_BUNDLE pcs", "1 बंडल = $PCS_PER_BUNDLE पीस"), fontSize = 15.sp, color = Ds.Sub)
+                Text("${product.name} ${product.size}", fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
+                Text(tr("1 bundle = $PCS_PER_BUNDLE pcs", "1 बंडल = $PCS_PER_BUNDLE पीस"), fontSize = 16.sp, color = Ds.Sub)
             }
         }
         HorizontalDivider(color = Ds.Line)
         CartUnitRow(tr("Peti", "पेटी"), tr("1 peti = $PCS_PER_PETI pcs", "1 पेटी = $PCS_PER_PETI पीस"), line.qty.peti, product) { onQty(line.qty.copy(peti = it.coerceAtLeast(0))) }
         CartUnitRow(tr("Bundle", "बंडल"), tr("1 bundle = $PCS_PER_BUNDLE pcs", "1 बंडल = $PCS_PER_BUNDLE पीस"), line.qty.bundle, product) { onQty(line.qty.copy(bundle = it.coerceAtLeast(0))) }
         HorizontalDivider(color = Ds.Line)
-        Text(tr("Total", "कुल") + ": ${line.qty.label()}, ${pieces(line.pcs)}", fontSize = 14.sp, color = Ds.Sub)
+        Text(tr("Total", "कुल") + ": ${line.qty.label()}, ${pieces(line.pcs)}", fontSize = 16.sp, color = Ds.Sub)
     }
 }
 
@@ -191,8 +191,8 @@ private fun CartLineCard(line: Line, onQty: (Qty) -> Unit) {
 private fun CartUnitRow(title: String, note: String, count: Int, product: Product, onCount: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column {
-            Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-            Text(note, fontSize = 14.sp, color = Ds.Sub)
+            Text(title, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Text(note, fontSize = 16.sp, color = Ds.Sub)
         }
         Stepper(count, product.name, title.lowercase(), onCount, size = 40.dp, outline = Ds.LineStrong)
     }
@@ -201,17 +201,17 @@ private fun CartUnitRow(title: String, note: String, count: Int, product: Produc
 @Composable
 private fun SummaryCard(totals: Totals) {
     CartCard {
-        Text(tr("Order summary", "ऑर्डर का हिसाब"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(tr("Order summary", "ऑर्डर का हिसाब"), fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(tr("Total quantity", "कुल मात्रा"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(tr("Total quantity", "कुल मात्रा"), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 Text(
                     Qty(totals.lines.sumOf { it.qty.peti }, totals.lines.sumOf { it.qty.bundle }).label(),
-                    fontSize = 14.sp,
+                    fontSize = 16.sp,
                     color = Ds.Sub,
                 )
             }
-            Text(pieces(totals.pcs), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(pieces(totals.pcs), fontSize = 28.sp, fontWeight = FontWeight.Bold)
         }
         HorizontalDivider(color = Ds.Line)
         Row(
@@ -220,7 +220,7 @@ private fun SummaryCard(totals: Totals) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(Icons.Outlined.LocalShipping, null, Modifier.size(22.dp))
-            Text(tr("Payment on delivery", "सामान मिलने पर पेमेंट"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(tr("Payment on delivery", "सामान मिलने पर पेमेंट"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
