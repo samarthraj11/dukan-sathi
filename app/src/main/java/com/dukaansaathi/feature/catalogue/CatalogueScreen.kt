@@ -133,17 +133,18 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
                     Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 12.dp)
-                        .shadow(6.dp, shape)
+                        .shadow(10.dp, shape)
                         .clip(shape)
-                        .background(lerp(Color.White, Ds.Primary, 0.12f))
-                        .border(1.5.dp, lerp(Color.White, Ds.Primary, 0.6f), shape)
+                        // Solid and unlike the blue Add buttons, so a filled cart can't be missed.
+                        .background(lerp(Ds.Green, Color.Black, 0.3f))
+                        .border(2.dp, Color.White, shape)
                         .clickable(onClick = onOpenCart)
                         .heightIn(min = 56.dp)
                         .padding(horizontal = 18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    val ink = lerp(Ds.Primary, Color.Black, 0.3f)
+                    val ink = Color.White
                     Icon(Icons.Outlined.ShoppingCart, null, Modifier.size(24.dp), tint = ink)
                     Text(tr("${pieces(totals.pcs)} added • View cart", "${pieces(totals.pcs)} जोड़े • कार्ट देखें"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = ink)
                     Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(22.dp), tint = ink)
