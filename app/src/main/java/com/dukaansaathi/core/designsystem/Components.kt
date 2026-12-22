@@ -62,6 +62,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -269,31 +271,31 @@ fun OutlineButton(
 
 /** Count stepper (peti or bundle): separate remove and add buttons. Big targets, no typing. */
 @Composable
-fun Stepper(qty: Int, name: String, unit: String, onChange: (Int) -> Unit) {
+fun Stepper(qty: Int, name: String, unit: String, onChange: (Int) -> Unit, size: Dp = 48.dp, outline: Color = Ds.Ink) {
     val shape = RoundedCornerShape(12.dp)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(
             Modifier
-                .size(48.dp)
+                .size(size)
                 .clip(shape)
                 .background(Color.White)
-                .border(2.dp, Ds.Ink, shape)
+                .border(1.5.dp, outline, shape)
                 .semantics { contentDescription = tr("Remove one $unit of $name", "$name का एक $unit घटाएँ") }
                 .clickable { onChange(qty - 1) },
             contentAlignment = Alignment.Center,
-        ) { Text("−", fontSize = 28.sp, fontWeight = FontWeight.SemiBold) }
+        ) { Icon(Icons.Rounded.Remove, null, Modifier.size(24.dp)) }
         Box(Modifier.widthIn(min = 36.dp), contentAlignment = Alignment.Center) {
             Text("$qty", fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
         Box(
             Modifier
-                .size(48.dp)
+                .size(size)
                 .clip(shape)
                 .background(Ds.Primary)
                 .semantics { contentDescription = tr("Add one $unit of $name", "$name का एक $unit बढ़ाएँ") }
                 .clickable { onChange(qty + 1) },
             contentAlignment = Alignment.Center,
-        ) { Text("+", fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = Color.White) }
+        ) { Icon(Icons.Rounded.Add, null, Modifier.size(24.dp), tint = Color.White) }
     }
 }
 

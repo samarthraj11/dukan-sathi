@@ -199,6 +199,7 @@ fun DukaanApp() {
                         onBack = ::back,
                         onOpenCatalogue = { openTab(Tab.Catalogue) },
                         onPlaced = { id -> slideDirection[0] = 0; backStack[backStack.lastIndex] = PlacedRoute(id) },
+                        onAddDistributor = { open(AddDistributorRoute) },
                     )
                 }
                 entry<PlacedRoute> { route ->
