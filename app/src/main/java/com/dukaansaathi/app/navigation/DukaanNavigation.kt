@@ -2,7 +2,16 @@ package com.dukaansaathi.app.navigation
 
 import com.dukaansaathi.feature.orderdetail.OrderDetailViewModel
 import com.dukaansaathi.feature.orderdetail.OrderDetailScreen
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.sign
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import com.dukaansaathi.core.designsystem.BottomNav
@@ -51,11 +60,12 @@ import com.dukaansaathi.feature.placed.OrderPlacedScreen
 import com.dukaansaathi.feature.placed.OrderPlacedViewModel
 
 private const val NAV_ANIMATION_MS = 300
+private const val FADE_MS = 250
 
-private fun fade(): ContentTransform = fadeIn(tween(250)) togetherWith fadeOut(tween(250))
+private fun fade(): ContentTransform = fadeIn(tween(FADE_MS)) togetherWith fadeOut(tween(FADE_MS))
 
-/** Full-width slide between tabs: a tab to the right enters from the right, one to the left from the left. */
-private fun tabSlide(direction: Int): ContentTransform =
+/** Full-width slide: a screen to the right enters from the right, one to the left from the left. */
+private fun slide(direction: Int): ContentTransform =
     slideInHorizontally(tween(NAV_ANIMATION_MS)) { it * direction } togetherWith slideOutHorizontally(tween(NAV_ANIMATION_MS)) { -it * direction }
 
 private data object LoginRoute
@@ -91,21 +101,32 @@ fun DukaanApp() {
     val repository = AppContainer.repository
     val backStack = remember { mutableStateListOf<Any>(if (AppContainer.isSignedIn()) HomeRoute else LoginRoute) }
     val activity = LocalContext.current.findActivity()
-    // +1 / -1 while switching to a tab on the right / left of the current one, else 0.
-    val tabDirection = remember { IntArray(1) }
+    // +1 / -1 while sliding to a screen on the right / left of the current one, 0 to fade.
+    val slideDirection = remember { IntArray(1) }
 
-    fun back() { tabDirection[0] = 0; if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
-    fun open(route: Any) { tabDirection[0] = 0; backStack.add(route) }
-    fun reset(route: Any) { tabDirection[0] = 0; backStack.clear(); backStack.add(route) }
-    fun openTab(tab: Tab) {
-        val current = backStack.lastOrNull()?.let(::tabIndexOf)
-        tabDirection[0] = when {
-            current == null || current == tab.ordinal -> 0
-            tab.ordinal > current -> 1
-            else -> -1
+    // Tabs are ordered as in the bar, and every other screen sits to the right of all of them.
+    // Call before changing the stack.
+    fun slideTo(route: Any) {
+        val from = backStack.lastOrNull()?.let(::tabIndexOf)
+        val to = tabIndexOf(route)
+        slideDirection[0] = when {
+            route == LoginRoute || backStack.lastOrNull() is PinRoute || backStack.lastOrNull() is ResetPinRoute -> 0
+            from != null && to != null -> (to - from).sign
+            from != null -> 1
+            to != null -> -1
+            else -> 0
         }
-        backStack.clear(); backStack.add(tab.route())
     }
+
+    fun back() {
+        if (backStack.size > 1) {
+            slideTo(backStack[backStack.lastIndex - 1])
+            backStack.removeAt(backStack.lastIndex)
+        }
+    }
+    fun open(route: Any) { slideTo(route); backStack.add(route) }
+    fun reset(route: Any) { slideTo(route); backStack.clear(); backStack.add(route) }
+    fun openTab(tab: Tab) = reset(tab.route())
 
     // Tabs sit alone on the stack: back goes to Home, and back on Home leaves the app.
     BackHandler {
@@ -119,16 +140,24 @@ fun DukaanApp() {
 
     LaunchedEffect(Unit) { repository.sessionExpired.collect { reset(LoginRoute) } }
 
-    // The bar sits outside the screens, so it stays put while they slide.
-    Column(Modifier.fillMaxSize()) {
+    // The bar is drawn over the screens, so it stays put while tabs slide. Each tab screen keeps
+    // room for it, and no screen changes size when the bar comes or goes.
+    var barHeight by remember { mutableIntStateOf(0) }
+    val barSpace = with(LocalDensity.current) { barHeight.toDp() }
+    val inTab: @Composable (@Composable () -> Unit) -> Unit = { screen ->
+        Box(Modifier.fillMaxSize().padding(bottom = barSpace)) { screen() }
+    }
+    val transition = { if (slideDirection[0] != 0) slide(slideDirection[0]) else fade() }
+
+    Box(Modifier.fillMaxSize()) {
         NavDisplay(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxSize(),
             backStack = backStack,
             onBack = ::back,
-            // Switching bottom tabs slides toward the side the tab sits on; everything else fades.
-            transitionSpec = { if (tabDirection[0] != 0) tabSlide(tabDirection[0]) else fade() },
-            popTransitionSpec = { if (tabDirection[0] != 0) tabSlide(tabDirection[0]) else fade() },
-            predictivePopTransitionSpec = { if (tabDirection[0] != 0) tabSlide(tabDirection[0]) else fade() },
+            // Screens slide toward the side the new one sits on; signing in and out fades.
+            transitionSpec = { transition() },
+            popTransitionSpec = { transition() },
+            predictivePopTransitionSpec = { transition() },
             entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
             entryProvider = entryProvider {
                 entry<LoginRoute> {
@@ -149,19 +178,19 @@ fun DukaanApp() {
             }
             entry<HomeRoute> {
                     val vm = viewModel { HomeViewModel(repository) }
-                    HomeScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onOpenCart = { open(CartRoute) }, onOpenOrder = { open(OrderDetailRoute(it)) }, onOrder = { openTab(Tab.Catalogue) }, onViewOrders = { openTab(Tab.Orders) })
+                    inTab { HomeScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onOpenCart = { open(CartRoute) }, onOpenOrder = { open(OrderDetailRoute(it)) }, onOrder = { openTab(Tab.Catalogue) }, onViewOrders = { openTab(Tab.Orders) }) }
                 }
                 entry<CatalogueRoute> {
                     val vm = viewModel { CatalogueViewModel(repository) }
-                    CatalogueScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onOpenCart = { open(CartRoute) })
+                    inTab { CatalogueScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onOpenCart = { open(CartRoute) }) }
                 }
                 entry<OrdersRoute> {
                     val vm = viewModel { OrdersViewModel(repository) }
-                    OrdersScreen(vm, onOpenOrder = { open(OrderDetailRoute(it)) }, onAddDistributor = { open(AddDistributorRoute) })
+                    inTab { OrdersScreen(vm, onOpenOrder = { open(OrderDetailRoute(it)) }, onAddDistributor = { open(AddDistributorRoute) }) }
                 }
                 entry<AccountRoute> {
                     val vm = viewModel { AccountViewModel(repository) }
-                    AccountScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onLogout = { reset(LoginRoute) })
+                    inTab { AccountScreen(vm, onAddDistributor = { open(AddDistributorRoute) }, onLogout = { reset(LoginRoute) }) }
                 }
                 entry<CartRoute> {
                     val vm = viewModel { CartViewModel(repository) }
@@ -169,7 +198,7 @@ fun DukaanApp() {
                         vm,
                         onBack = ::back,
                         onOpenCatalogue = { openTab(Tab.Catalogue) },
-                        onPlaced = { id -> backStack.removeAt(backStack.lastIndex); open(PlacedRoute(id)) },
+                        onPlaced = { id -> slideDirection[0] = 0; backStack[backStack.lastIndex] = PlacedRoute(id) },
                     )
                 }
                 entry<PlacedRoute> { route ->
@@ -182,7 +211,16 @@ fun DukaanApp() {
                 }
             },
         )
-        backStack.lastOrNull()?.let(::tabIndexOf)?.let { BottomNav(Tab.entries[it], ::openTab) }
+        // Leaves and returns with the tab screens, which are always the left-hand side of a slide.
+        val tabIndex = backStack.lastOrNull()?.let(::tabIndexOf)
+        val lastTab = remember { IntArray(1) }
+        if (tabIndex != null) lastTab[0] = tabIndex
+        AnimatedVisibility(
+            visible = tabIndex != null,
+            modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { if (it.height > 0) barHeight = it.height },
+            enter = if (slideDirection[0] != 0) slideInHorizontally(tween(NAV_ANIMATION_MS)) { -it } else fadeIn(tween(FADE_MS)),
+            exit = if (slideDirection[0] != 0) slideOutHorizontally(tween(NAV_ANIMATION_MS)) { -it } else fadeOut(tween(FADE_MS)),
+        ) { BottomNav(Tab.entries[lastTab[0]], ::openTab) }
     }
 }
 
