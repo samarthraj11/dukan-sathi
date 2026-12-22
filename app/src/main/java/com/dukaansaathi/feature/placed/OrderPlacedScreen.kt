@@ -26,7 +26,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -64,18 +68,21 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
     )
 
     Column(Modifier.fillMaxSize()) {
+        // Stays behind the clock and battery while the rest scrolls.
+        Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Ds.Green))
+        // The banner and the steps scroll; the buttons stay at the bottom.
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
         Box(Modifier.fillMaxWidth().background(Ds.Green)) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(start = 24.dp, end = 24.dp, top = 44.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(Modifier.size(72.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Check, null, Modifier.size(42.dp), tint = Ds.Green)
+            Box(Modifier.size(60.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Check, null, Modifier.size(36.dp), tint = Ds.Green)
             }
-            Text(tr("Order placed", "ऑर्डर हो गया"), color = Color.White, fontFamily = Yatra, fontSize = 40.sp)
+            Text(tr("Order placed", "ऑर्डर हो गया"), color = Color.White, fontFamily = Yatra, fontSize = 34.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Avatar(distributor.initial, distributor.color, 34.dp)
@@ -87,7 +94,6 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
         Box(
             Modifier
                 .align(Alignment.TopEnd)
-                .statusBarsPadding()
                 .padding(top = 8.dp, end = 12.dp)
                 .size(48.dp)
                 .clip(CircleShape)
@@ -97,11 +103,12 @@ fun OrderPlacedScreen(vm: OrderPlacedViewModel, onDone: () -> Unit) {
         ) { Icon(Icons.Rounded.Close, null, Modifier.size(30.dp), tint = Color.White) }
         }
 
-        OrderTimeline(steps, Modifier.weight(1f).padding(start = 24.dp, end = 24.dp, top = 22.dp))
+        OrderTimeline(steps, Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 8.dp), compact = true)
+        }
 
         Column(
-            Modifier.navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             PrimaryButton(tr("Done", "हो गया"), onDone)
             OutlineButton(tr("Go to home", "होम पर जाएँ"), onDone)

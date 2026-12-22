@@ -34,14 +34,14 @@ enum class StepState { Done, Now, Todo, Stopped }
 
 data class TimelineStep(val name: String, val note: String, val state: StepState)
 
-/** The vertical progress line of an order, one row per step. */
+/** The vertical progress line of an order, one row per step. [compact] closes up the rows. */
 @Composable
-fun OrderTimeline(steps: List<TimelineStep>, modifier: Modifier = Modifier) {
+fun OrderTimeline(steps: List<TimelineStep>, modifier: Modifier = Modifier, compact: Boolean = false) {
     Column(modifier) {
         steps.forEachIndexed { i, step ->
             val last = i == steps.lastIndex
             Row(
-                Modifier.height(IntrinsicSize.Min).heightIn(min = if (last) 0.dp else 60.dp),
+                Modifier.height(IntrinsicSize.Min).heightIn(min = if (last) 0.dp else if (compact) 44.dp else 60.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Column(Modifier.width(30.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -55,7 +55,7 @@ fun OrderTimeline(steps: List<TimelineStep>, modifier: Modifier = Modifier) {
                         )
                     }
                 }
-                Column(Modifier.padding(bottom = 10.dp)) {
+                Column(Modifier.padding(bottom = if (compact) 4.dp else 10.dp)) {
                     Text(
                         step.name,
                         fontSize = 22.sp,
