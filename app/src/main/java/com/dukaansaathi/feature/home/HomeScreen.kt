@@ -1,8 +1,5 @@
 package com.dukaansaathi.feature.home
 
-import kotlin.math.roundToInt
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.layout.Layout
 import com.dukaansaathi.core.designsystem.PullToRefresh
 import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.designsystem.ErrorSheet
@@ -64,6 +61,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.dukaansaathi.core.i18n.dayText
 import com.dukaansaathi.core.i18n.AppLanguage
@@ -255,60 +253,28 @@ private fun ProgressLine(order: Order) {
             if (step < 5) drawLine(Ds.Amber, Offset(cx(last), y), Offset((cx(last) + cx(last + 1)) / 2f, y), width)
         },
     ) {
-        steps.indices.forEach { i ->
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+        steps.forEachIndexed { i, s ->
+            val done = i < step
+            val waiting = i == step
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 val dot = Modifier.size(22.dp).clip(CircleShape)
                 when {
-                    i < step -> Box(dot.background(Ds.Green), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Check, null, Modifier.size(15.dp), tint = Color.White) }
-                    i == step -> Box(dot.background(Color.White).border(6.dp, Ds.Amber, CircleShape))
+                    done -> Box(dot.background(Ds.Green), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Check, null, Modifier.size(15.dp), tint = Color.White) }
+                    waiting -> Box(dot.background(Color.White).border(6.dp, Ds.Amber, CircleShape))
                     else -> Box(dot.background(Color.White).border(2.dp, Pending, CircleShape))
                 }
-            }
-        }
-    }
-
-    // Only the ends and where the order is now are named. With the last step awaited, the one
-    // before it is named too, or an order on the way would not say so.
-    val named = listOfNotNull(0, step, (step - 1).takeIf { step == steps.lastIndex }, steps.lastIndex).distinct().sorted()
-    StepLabels(named, steps.size) {
-        named.forEach { i ->
-            val reached = i <= step
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    steps[i].label, fontSize = 13.sp, lineHeight = 16.sp, textAlign = TextAlign.Center,
-                    fontWeight = if (reached) FontWeight.SemiBold else FontWeight.Normal, color = if (reached) Ds.Ink else Ds.Sub,
+                    s.label, Modifier.padding(top = 4.dp, start = 1.dp, end = 1.dp), fontSize = 13.sp, lineHeight = 16.sp, textAlign = TextAlign.Center,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    fontWeight = if (done || waiting) FontWeight.SemiBold else FontWeight.Normal, color = if (done || waiting) Ds.Ink else Ds.Sub,
                 )
-                val note = when (i) {
-                    0 -> dayText(order.placedAt)
-                    step -> tr("waiting", "इंतज़ार")
+                val note = when {
+                    i == 0 -> dayText(order.placedAt)
+                    waiting -> tr("waiting", "इंतज़ार")
                     else -> ""
                 }
-                if (note.isNotEmpty()) Text(note, fontSize = 12.sp, lineHeight = 15.sp, color = Ds.Sub, textAlign = TextAlign.Center)
+                if (note.isNotEmpty()) Text(note, fontSize = 12.sp, lineHeight = 15.sp, color = Ds.Sub, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-        }
-    }
-}
-
-/**
- * Puts each label under its dot, then moves it as far as needed to stay inside the card and clear
- * of its neighbours, so narrow phones and large fonts do not crowd them.
- */
-@Composable
-private fun StepLabels(positions: List<Int>, count: Int, content: @Composable () -> Unit) {
-    Layout(content, Modifier.fillMaxWidth().padding(top = 4.dp)) { measurables, constraints ->
-        val width = constraints.maxWidth
-        val gap = 8.dp.roundToPx()
-        val most = (width - gap * (measurables.size - 1)) / measurables.size
-        val labels = measurables.map { it.measure(Constraints(maxWidth = most)) }
-        val x = IntArray(labels.size) { k ->
-            val centre = width * (positions[k] + 0.5f) / count
-            (centre - labels[k].width / 2f).roundToInt().coerceIn(0, width - labels[k].width)
-        }
-        // Right to left keeps each clear of the next, then left to right of the one before.
-        for (k in x.lastIndex - 1 downTo 0) x[k] = minOf(x[k], x[k + 1] - gap - labels[k].width)
-        for (k in x.indices) x[k] = maxOf(x[k], if (k == 0) 0 else x[k - 1] + labels[k - 1].width + gap)
-        layout(width, labels.maxOf { it.height }) {
-            labels.forEachIndexed { k, label -> label.place(x[k], 0) }
         }
     }
 }
