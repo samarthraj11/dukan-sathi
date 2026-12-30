@@ -88,7 +88,8 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
     val distributor = state.distributor
     if (distributor == null) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            NoDistributor(state.loading, state.distributors.isNotEmpty(), state.error, vm::refresh, onAddDistributor, Modifier.weight(1f))
+            if (state.loading) PageSkeleton(products = false, Modifier.weight(1f))
+            else NoDistributor(state.distributors.isNotEmpty(), state.error, vm::refresh, onAddDistributor, Modifier.weight(1f))
         }
         return
     }
@@ -147,7 +148,9 @@ fun HomeScreen(vm: HomeViewModel, onAddDistributor: () -> Unit, onOpenCart: () -
             }
             // Only the latest few here; the Orders screen has the rest.
             val shown = state.history.take(3)
-            if (shown.isEmpty()) {
+            if (shown.isEmpty() && state.loading) {
+                OrderSkeletons()
+            } else if (shown.isEmpty()) {
                 Text(tr("No orders here.", "यहाँ कोई ऑर्डर नहीं।"), Modifier.padding(horizontal = 8.dp, vertical = 12.dp), fontSize = 20.sp, color = Ds.Sub)
             }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

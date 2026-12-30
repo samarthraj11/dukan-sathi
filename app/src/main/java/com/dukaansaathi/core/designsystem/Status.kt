@@ -53,14 +53,13 @@ fun ErrorBar(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier
 
 /** Home and Catalogue before any distributor has approved this shop. */
 @Composable
-fun NoDistributor(loading: Boolean, waiting: Boolean, error: String, onRetry: () -> Unit, onAdd: () -> Unit, modifier: Modifier = Modifier) {
+fun NoDistributor(waiting: Boolean, error: String, onRetry: () -> Unit, onAdd: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         when {
-            loading -> Loader()
             error.isNotEmpty() -> ErrorBar(error, onRetry)
             else -> {
                 Text(if (waiting) tr("Waiting for approval", "मंज़ूरी का इंतज़ार") else tr("Add your distributor", "अपना वितरक जोड़ें"), fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)

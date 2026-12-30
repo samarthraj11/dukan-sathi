@@ -1,8 +1,8 @@
 package com.dukaansaathi.feature.adddistributor
 
+import com.dukaansaathi.core.designsystem.ResultSkeletons
 import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.designsystem.ErrorSheet
-import com.dukaansaathi.core.designsystem.Loader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -133,7 +133,7 @@ fun AddDistributorScreen(vm: AddDistributorViewModel, onBack: () -> Unit) {
             val nothing = state.results.isEmpty() && state.searchError.isEmpty()
             if (nothing) {
                 item {
-                    if (state.searching) Loader(Modifier.padding(vertical = 28.dp))
+                    if (state.searching) ResultSkeletons()
                     else Text(
                         if (state.query.isBlank()) tr("No distributors yet.", "अभी कोई वितरक नहीं।") else tr("No distributor with that name.", "इस नाम का कोई वितरक नहीं।"),
                         Modifier.padding(vertical = 18.dp),

@@ -2,7 +2,6 @@ package com.dukaansaathi.feature.catalogue
 
 import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.designsystem.ErrorSheet
-import com.dukaansaathi.core.designsystem.Loader
 import com.dukaansaathi.core.designsystem.*
 import com.dukaansaathi.core.model.*
 import com.dukaansaathi.domain.cart.pieces
@@ -78,7 +77,8 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
     ErrorSheet(state.error, vm::refresh)
     if (distributor == null) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            NoDistributor(state.loading, state.distributors.isNotEmpty(), state.error, vm::refresh, onAddDistributor, Modifier.weight(1f))
+            if (state.loading) PageSkeleton(products = true, Modifier.weight(1f))
+            else NoDistributor(state.distributors.isNotEmpty(), state.error, vm::refresh, onAddDistributor, Modifier.weight(1f))
         }
         return
     }
@@ -121,7 +121,7 @@ fun CatalogueScreen(vm: CatalogueViewModel, onAddDistributor: () -> Unit, onOpen
                 }
                 if (items.isEmpty()) {
                     item {
-                        if (state.loading) Loader(Modifier.padding(vertical = 40.dp))
+                        if (state.loading) ProductSkeletons()
                         else Text(tr("Nothing found. Try another search.", "कुछ नहीं मिला। दूसरा नाम खोजें।"), Modifier.padding(vertical = 24.dp), fontSize = 20.sp, color = Ds.Sub)
                     }
                 }

@@ -114,9 +114,7 @@ fun CartScreen(vm: CartViewModel, onBack: () -> Unit, onOpenCatalogue: () -> Uni
 
         val middle = Modifier.weight(1f).fillMaxWidth().background(CartBg)
         if (state.switching) {
-            Box(middle, contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(Modifier.size(34.dp).semantics { contentDescription = tr("Please wait", "कृपया रुकें") })
-            }
+            CartSkeleton(middle)
         } else if (t.lines.isEmpty()) {
             Column(middle.padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(tr("Your cart is empty.", "आपका कार्ट खाली है।"), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)

@@ -236,18 +236,6 @@ fun PrimaryButton(
     }
 }
 
-/** A circular loader for content that is still coming from the server. */
-@Composable
-fun Loader(modifier: Modifier = Modifier, size: Dp = 44.dp) {
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(
-            Modifier.size(size).semantics { contentDescription = tr("Loading", "लोड हो रहा है") },
-            color = Ds.Primary,
-            strokeWidth = 4.dp,
-        )
-    }
-}
-
 @Composable
 fun OutlineButton(
     text: String,

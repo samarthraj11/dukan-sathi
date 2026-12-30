@@ -1,9 +1,9 @@
 package com.dukaansaathi.feature.orderdetail
 
+import com.dukaansaathi.core.designsystem.DetailSkeleton
 import com.dukaansaathi.core.i18n.dayAndTimeText
 import com.dukaansaathi.core.i18n.tr
 import com.dukaansaathi.core.designsystem.ErrorSheet
-import com.dukaansaathi.core.designsystem.Loader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -103,7 +103,7 @@ fun OrderDetailScreen(vm: OrderDetailViewModel, onBack: () -> Unit) {
         ) {
             val detail = state.detail
             if (detail == null) {
-                if (state.error.isEmpty()) Loader(Modifier.padding(vertical = 32.dp))
+                if (state.error.isEmpty()) DetailSkeleton()
             } else {
                 Text(tr("Items", "सामान"), fontFamily = Yatra, fontSize = 26.sp)
                 detail.lines.forEach { line ->

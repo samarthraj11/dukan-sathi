@@ -88,7 +88,9 @@ fun OrdersScreen(vm: OrdersViewModel, onOpenOrder: (String) -> Unit, onAddDistri
                 item { Header(state, vm) }
                 item { Filters(state, vm, onAddDistributor) }
                 val shown = state.shown
-                if (shown.isEmpty()) {
+                if (shown.isEmpty() && state.refreshing) {
+                    item { OrderSkeletons(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) }
+                } else if (shown.isEmpty()) {
                     item { Text(tr("No orders here.", "यहाँ कोई ऑर्डर नहीं।"), Modifier.padding(horizontal = 24.dp, vertical = 16.dp), fontSize = 20.sp, color = Ds.Sub) }
                 }
                 items(shown, key = { it.id }) { o ->
